@@ -10,6 +10,7 @@ Hands-on IT systems administration, networking, and defensive security labs buil
 | 03 | `03-ssh-log-analyzer` | Parse `auth.log` to flag brute-force IP spikes & inspect accepted logins | Python 3 (stdlib) |
 | 04 | `04-backup-integrity-check` | SHA-256 baseline manifest & tamper/drift detector for backups | Python 3 (stdlib) |
 | 05 | `05-service-health-monitor` | DNS, TCP port & HTTP/HTTPS latency monitor for core lab services | Python 3 (stdlib) |
+| 06 | `06-toolchain-inventory` | Check whether selected development and administration tools are available | Python 3 (stdlib) |
 
 Interview & concept notes: [`NOTES.md`](NOTES.md)
 
