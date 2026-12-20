@@ -1,6 +1,6 @@
 # 05-service-health-monitor
 
-Read-only Python 3 health monitor that checks configured TCP endpoints and HTTP/HTTPS targets using only the standard library.
+Simple stdlib-only Python health monitor checking **DNS resolution**, **TCP port reachability**, and **HTTP/HTTPS status + latency** for lab services. Safe for home labs and basic cron-based alerting.
 
 ## Run
 
@@ -14,4 +14,4 @@ Edit `TCP_TARGETS` and `HTTP_TARGETS` in `health_check.py` to use systems you ow
 
 ## Kurzbeschreibung (Deutsch)
 
-Praktischer Gesundheitscheck für eigene oder autorisierte Dienste. Das Skript prüft TCP-Verbindungen und HTTP-/HTTPS-Antworten und zeigt Status sowie Antwortzeit mit Bordmitteln von Python 3 an.
+Schlankes Monitoring-Skript (nur Python-Standardbibliothek) zur Prüfung von DNS-Auflösung, TCP-Port-Erreichbarkeit und HTTP/HTTPS-Antwortcodes inkl. Latenz. Geeignet für einfache Verfügbarkeitstests im Home-Lab.
