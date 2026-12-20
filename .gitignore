@@ -1,0 +1,6 @@
+audit_report.md
+manifest.json
+*.log
+!03-ssh-log-analyzer/sample_auth.log
+__pycache__/
+.DS_Store
