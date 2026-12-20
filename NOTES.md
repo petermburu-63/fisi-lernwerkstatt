@@ -7,10 +7,10 @@
 | `03-ssh-log-analyzer` | *Log-Analyse, Brute-Force-Erkennung, Schwellenwert, Public-Key* | „Es erkennt in `auth.log`, welche IP-Adressen zu viele Fehlversuche verursachen, und markiert unsichere Passwort-Logins.“ |
 | `04-backup-integrity-check` | *Prüfsumme (SHA-256), Datenintegrität, Backup-Verifizierung, Exit-Code* | „Ein Backup gilt nur als sicher, wenn man es prüft – per SHA-256 erkennt mein Skript veränderte, fehlende oder neue Dateien.“ |
 | `05-service-health-monitor` | *Verfügbarkeit, DNS, TCP-Port, Latenz, Monitoring* | „Es misst regelmäßig Erreichbarkeit und Antwortzeit von DNS-, TCP- und HTTP-Diensten und meldet Ausfälle sofort.“ |
-| `06-toolchain-inventory` | *Systeminventar, Werkzeuge, Verfügbarkeit, Python-Standardbibliothek* | „Das Skript prüft, welche ausgewählten Werkzeuge installiert und über den Systempfad erreichbar sind, ohne sie auszuführen oder etwas zu verändern.“ |
+| `06-toolchain-inventory` | *Systeminventar, SSH-Konfiguration, Richtlinienprüfung, Werkzeuge* | „Ich prüfe lesend, welche Werkzeuge verfügbar sind und exportiere ausgewählte SSH- und Passwortrichtlinien als JSON-Entwurf, den ich anschließend mit der effektiven Konfiguration abgleiche.“ |
 
 ## Core Reminders
 
 - **Never commit real secrets or private home logs.** Always verify `git status` and `.gitignore` before pushing.
 - **If an *Ausbilder* points at one line of code:** explain the *problem it solves first*, then what the line checks—honesty beats buzzwords.
-- **Why Python stdlib only?** Zero dependency breakage, easier to audit in security-sensitive Linux environments.
+- **Why standard libraries and system tools only?** Fewer dependencies and easier auditing in security-sensitive Linux environments.
