@@ -5,7 +5,7 @@
   "max_failed_attempts": 0,
   "breached_password_check": false,
   "mfa_enabled_privileged": false,
-  "mfa_enabled_remote_access": false,
+  "phishing_resistant_mfa_remote": false,
   "shared_admin_accounts": true,
   "password_manager_approved": false
 }

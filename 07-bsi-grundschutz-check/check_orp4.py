@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-Closed-Richtlinienprüfer in Anlehnung an BSI IT-Grundschutz ORP.4."""
+"""Fail-Closed-Richtlinienprüfer mit eigenen Regeln zum BSI-Grundschutz++."""
 
 import argparse
 import json
@@ -35,7 +35,7 @@ def evaluate_rule(rule: dict, policy: dict) -> tuple[str, object]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="JSON-Richtlinie gegen modellierte ORP.4-Regeln prüfen."
+        description="JSON-Richtlinie gegen eigene Lernregeln zum BSI-Grundschutz++ prüfen."
     )
     parser.add_argument("policy", type=Path)
     parser.add_argument("--rules", type=Path, default=DEFAULT_RULES)
@@ -97,9 +97,9 @@ def main() -> int:
         )
     else:
         heading = (
-            f"=== BSI ORP.4 Pruefung ({policy.get('environment', 'unknown')}) ==="
+            f"=== BSI-Grundschutz++-Lernprüfung ({policy.get('environment', 'unknown')}) ==="
             if args.lang == "de"
-            else f"=== BSI ORP.4 Check ({policy.get('environment', 'unknown')}) ==="
+            else f"=== BSI Grundschutz++ learning check ({policy.get('environment', 'unknown')}) ==="
         )
         print(heading)
         for result in results:

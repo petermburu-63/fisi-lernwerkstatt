@@ -2,7 +2,7 @@
   "environment": "manuell-eintragen",
   "breached_password_check": null,
   "mfa_enabled_privileged": null,
-  "mfa_enabled_remote_access": null,
+  "phishing_resistant_mfa_remote": null,
   "shared_admin_accounts": null,
   "password_manager_approved": null
 }

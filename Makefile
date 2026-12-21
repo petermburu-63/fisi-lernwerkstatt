@@ -1,10 +1,10 @@
 .PHONY: test syntax clean
 
 test:
-	python3 -m unittest discover -v
 	python3 -m unittest discover -v -s 03-ssh-log-analyzer -p 'test_*.py'
 	python3 -m unittest discover -v -s 04-backup-integrity-check -p 'test_*.py'
 	python3 -m unittest discover -v -s 05-service-health-monitor -p 'test_*.py'
+	python3 -m unittest discover -v -s 06-toolchain-inventory -p 'test_*.py'
 	python3 -m unittest discover -v -s 07-bsi-grundschutz-check -p 'test_*.py'
 
 syntax:

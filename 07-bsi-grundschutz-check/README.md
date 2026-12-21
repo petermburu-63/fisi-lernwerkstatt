@@ -1,6 +1,6 @@
 # 07-bsi-grundschutz-check
 
-Schreibgeschützter Policy-Prüfer in Anlehnung an die Prinzipien des BSI-IT-Grundschutzes, Baustein ORP.4. Er vergleicht eine JSON-Richtlinie mit versionierten Regeln und verwendet die Zustände `PASS`, `FAIL` oder `REVIEW`.
+Schreibgeschützter Policy-Prüfer mit selbst erstellten Lernregeln, angelehnt an den BSI-Grundschutz++. Er vergleicht eine JSON-Richtlinie mit versionierten Regeln und verwendet die Zustände `PASS`, `FAIL` oder `REVIEW`. Die Regelkennungen `PORTFOLIO-*` sind eigene Übungskennungen und keine offiziellen BSI-Anforderungs-IDs.
 
 Fehlende Werte werden als `REVIEW` gekennzeichnet. Der Gesamtbefehl endet mit `1`, bis die fehlenden Angaben manuell geprüft wurden.
 
@@ -16,7 +16,7 @@ Dies ist eine Lernimplementierung und kein offizielles BSI-Prüfwerkzeug oder Ze
 Beispielausgabe:
 
 ```text
-[PASS  ] Mindestpasswortlaenge >= 12 Zeichen
+[PASS  ] Mindestpasswortlänge >= 12 Zeichen
 [FAIL  ] Kein pauschaler zeitgesteuerter Passwortwechsel
 Gesamt: PASS=1  FAIL=7  REVIEW=0
 ```

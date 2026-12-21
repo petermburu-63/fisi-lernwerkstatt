@@ -377,7 +377,7 @@ int main(int argc, char **argv) {
     puts("  \"_manual_review_required\": [");
     puts("    \"breached_password_check (check PAM pam_pwquality / dictionary rules)\",");
     puts("    \"mfa_enabled_privileged (check PAM /etc/pam.d/sudo & FIDO2/TOTP)\",");
-    puts("    \"mfa_enabled_remote_access (verify AuthenticationMethods + /etc/pam.d/sshd)\",");
+    puts("    \"phishing_resistant_mfa_remote (verify AuthenticationMethods + /etc/pam.d/sshd)\",");
     puts("    \"shared_admin_accounts (audit /etc/passwd UID 0 and sudoers policy)\",");
     puts("    \"password_manager_approved (organizational IT policy)\"");
     puts("  ],");
