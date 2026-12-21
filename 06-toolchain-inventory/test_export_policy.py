@@ -125,12 +125,138 @@ class ExportPolicyTests(unittest.TestCase):
         self.assertEqual(result["max_failed_attempts"], 6)
         self.assertIsNone(result["_raw_sources"]["MaxAuthTries_explicit"])
 
-    def test_negative_and_trailing_max_auth_tries_are_rejected(self):
+    def test_invalid_signed_and_eof_max_auth_tries_are_rejected(self):
         dropins = self.workdir / "sshd_config.d"
         dropins.mkdir(exist_ok=True)
         sshd_config = self.workdir / "sshd_negative"
+        args = [
+            "--login-defs",
+            str(self.workdir / "missing-login.defs"),
+            "--sshd-config",
+            str(sshd_config),
+            "--sshd-dir",
+            str(dropins),
+        ]
+        for invalid_value in ("-2", "+4", "4 extra"):
+            with self.subTest(value=invalid_value):
+                sshd_config.write_text(
+                    f"MaxAuthTries {invalid_value}", encoding="utf-8"
+                )
+                result = self.run_both(args)
+                self.assertEqual(result["max_failed_attempts"], 6)
+                self.assertIsNone(result["_raw_sources"]["MaxAuthTries_explicit"])
+
+    def test_repo_fixtures_parse_cleanly(self):
+        result = self.run_both(
+            [
+                "--login-defs",
+                str(ROOT / "fixtures" / "login.defs"),
+                "--sshd-config",
+                str(ROOT / "fixtures" / "sshd_config"),
+                "--sshd-dir",
+                str(ROOT / "fixtures" / "sshd_config.d"),
+            ]
+        )
+        self.assertEqual(result["min_password_length"], 12)
+        self.assertEqual(result["forced_periodic_expiry_days"], 0)
+        self.assertEqual(result["max_failed_attempts"], 4)
+        self.assertTrue(result["_raw_sources"]["sshd_match_block_seen"])
+
+    def test_leading_zero_values_are_decimal(self):
+        login_defs = self.workdir / "login-leading-zero.defs"
+        login_defs.write_text("PASS_MIN_LEN 08\n", encoding="utf-8")
+        sshd_config = self.workdir / "sshd-leading-zero"
+        sshd_config.write_text("MaxAuthTries 09\n", encoding="utf-8")
+        result = self.run_both(
+            [
+                "--login-defs",
+                str(login_defs),
+                "--sshd-config",
+                str(sshd_config),
+                "--sshd-dir",
+                str(self.workdir / "missing-sshd_config.d"),
+            ]
+        )
+        self.assertEqual(result["min_password_length"], 8)
+        self.assertEqual(result["max_failed_attempts"], 9)
+
+    def test_overflowing_numbers_are_rejected(self):
+        login_defs = self.workdir / "login-overflow.defs"
+        login_defs.write_text("PASS_MIN_LEN 9223372036854775808\n", encoding="utf-8")
+        sshd_config = self.workdir / "sshd-overflow"
         sshd_config.write_text(
-            "MaxAuthTries -2\nPasswordAuthentication no\n",
+            "MaxAuthTries 9223372036854775808\n", encoding="utf-8"
+        )
+        result = self.run_both(
+            [
+                "--login-defs",
+                str(login_defs),
+                "--sshd-config",
+                str(sshd_config),
+                "--sshd-dir",
+                str(self.workdir / "missing-sshd_config.d"),
+            ]
+        )
+        self.assertNotIn("min_password_length", result)
+        self.assertEqual(result["max_failed_attempts"], 6)
+        self.assertIsNone(result["_raw_sources"]["MaxAuthTries_explicit"])
+
+        login_defs.write_text("PASS_MIN_LEN 9223372036854775807\n", encoding="utf-8")
+        sshd_config.write_text("MaxAuthTries 9223372036854775807\n", encoding="utf-8")
+        result = self.run_both(
+            [
+                "--login-defs",
+                str(login_defs),
+                "--sshd-config",
+                str(sshd_config),
+                "--sshd-dir",
+                str(self.workdir / "missing-sshd_config.d"),
+            ]
+        )
+        self.assertEqual(result["min_password_length"], 9223372036854775807)
+        self.assertEqual(result["max_failed_attempts"], 9223372036854775807)
+
+    def test_trailing_tokens_rejected_and_inline_comments_allowed(self):
+        login_defs = self.workdir / "login-trailing.defs"
+        login_defs.write_text(
+            "PASS_MIN_LEN 12 extra\nPASS_MAX_DAYS 99999 # no expiry\n",
+            encoding="utf-8",
+        )
+        sshd_config = self.workdir / "sshd-trailing"
+        sshd_config.write_text(
+            "MaxAuthTries 4 extra\nPasswordAuthentication no # comment\n"
+            "PermitRootLogin=\n",
+            encoding="utf-8",
+        )
+        result = self.run_both(
+            [
+                "--login-defs",
+                str(login_defs),
+                "--sshd-config",
+                str(sshd_config),
+                "--sshd-dir",
+                str(self.workdir / "missing-sshd_config.d"),
+            ]
+        )
+        self.assertNotIn("min_password_length", result)
+        self.assertEqual(result["forced_periodic_expiry_days"], 0)
+        self.assertEqual(result["max_failed_attempts"], 6)
+        self.assertEqual(
+            result["_raw_sources"]["PasswordAuthentication"], "no"
+        )
+        self.assertIsNone(result["_raw_sources"]["PermitRootLogin"])
+
+    def test_hidden_dotfiles_are_skipped_and_match_in_dropin_stops_parent(self):
+        dropins = self.workdir / "sshd-match-dropin.d"
+        dropins.mkdir(exist_ok=True)
+        (dropins / ".hidden.conf").write_text("MaxAuthTries 1\n", encoding="utf-8")
+        (dropins / "10-match.conf").write_text(
+            "Match User example\nMaxAuthTries 4\n", encoding="utf-8"
+        )
+        sshd_config = self.workdir / "sshd-match-dropin"
+        sshd_config.write_text(
+            "Include /etc/ssh/sshd_config.d/*.conf\n"
+            "MaxAuthTries 2\nPasswordAuthentication no\n",
             encoding="utf-8",
         )
         result = self.run_both(
@@ -145,6 +271,34 @@ class ExportPolicyTests(unittest.TestCase):
         )
         self.assertEqual(result["max_failed_attempts"], 6)
         self.assertIsNone(result["_raw_sources"]["MaxAuthTries_explicit"])
+        self.assertIsNone(result["_raw_sources"]["PasswordAuthentication"])
+        self.assertTrue(result["_raw_sources"]["sshd_match_block_seen"])
+
+    def test_long_lines_and_crlf_are_handled(self):
+        long_comment = "x" * 2500
+        long_method = "publickey,\b\f" + ("a" * 2500)
+        login_defs = self.workdir / "login-long-crlf.defs"
+        login_defs.write_bytes(
+            f"PASS_MIN_LEN 00012 # {long_comment}\r\n".encode("ascii")
+        )
+        sshd_config = self.workdir / "sshd-long-crlf"
+        sshd_config.write_bytes(
+            f"AuthenticationMethods {long_method}\r\n".encode("ascii")
+        )
+        result = self.run_both(
+            [
+                "--login-defs",
+                str(login_defs),
+                "--sshd-config",
+                str(sshd_config),
+                "--sshd-dir",
+                str(self.workdir / "missing-sshd_config.d"),
+            ]
+        )
+        self.assertEqual(result["min_password_length"], 12)
+        self.assertEqual(
+            result["_raw_sources"]["AuthenticationMethods"], long_method
+        )
 
 
 if __name__ == "__main__":

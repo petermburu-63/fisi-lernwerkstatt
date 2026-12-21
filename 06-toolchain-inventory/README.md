@@ -17,14 +17,14 @@ Die Ausgabe zeigt jedes ausgewählte Werkzeug und den Pfad zur ausführbaren Dat
 Die C- und Bash-Varianten lesen `/etc/login.defs` sowie die globale SSH-Konfiguration einschließlich passender Dateien in `sshd_config.d`. Beide geben einen JSON-Entwurf auf der Standardausgabe aus und unterstützen alternative Eingabepfade für lokale Tests.
 
 ```bash
-gcc -std=c11 -Wall -Wextra -Werror -O2 -o export_policy export_policy.c
+make
 ./export_policy > draft_policy.json
 
 # Oder die Bash-Variante verwenden
 bash export_policy.sh > draft_policy.json
 ```
 
-Beide Varianten können statt der echten Systemkonfiguration mit Testdateien geprüft werden:
+Beide Varianten können statt der echten Systemkonfiguration mit den synthetischen Testdateien unter `fixtures/` geprüft werden:
 
 ```bash
 ./export_policy \
@@ -33,12 +33,15 @@ Beide Varianten können statt der echten Systemkonfiguration mit Testdateien gep
   --sshd-dir ./fixtures/sshd_config.d
 ```
 
-Die Vergleichstests werden wie folgt ausgeführt:
+Die Vergleichs- und Regressionstests werden wie folgt ausgeführt:
 
 ```bash
 cd 06-toolchain-inventory
-python3 -m unittest -v test_export_policy.py
+make test
+# Alternativ: python3 -m unittest -v test_export_policy.py
 ```
+
+Die Tests decken unter anderem Include-Dateien, Match-Blöcke in Haupt- und Drop-in-Dateien, versteckte Dateien, führende Nullen, ungültige und übergroße Zahlen, zusätzliche Tokens, lange Zeilen sowie CRLF-Zeilenenden ab. Die C- und Bash-Ausgaben werden dabei auf identische JSON-Daten verglichen.
 
 Die Ausgabe ist ein Entwurf zur manuellen Prüfung und kein vollständiger Bericht über die effektive Konfiguration. OpenSSH enthält weitere Regeln. Prüfen Sie die aktive Konfiguration deshalb nach Möglichkeit mit `sshd -T`. Behandeln Sie erzeugte Richtlinieninformationen als sensibel und veröffentlichen Sie sie erst nach einer Prüfung.
 
