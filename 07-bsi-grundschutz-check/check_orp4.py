@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Fail-closed policy checker modeled on BSI IT-Grundschutz ORP.4."""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+DEFAULT_RULES = Path(__file__).resolve().parent / "rules_orp4.json"
+
+
+def evaluate_rule(rule: dict, policy: dict) -> tuple[str, object]:
+    key = rule["key"]
+    if key not in policy or policy[key] is None:
+        return "REVIEW", ""
+
+    actual = policy[key]
+    operation = rule["op"]
+    expected = rule["expected"]
+
+    if operation == "==":
+        passed = type(actual) is type(expected) and actual == expected
+        return ("PASS" if passed else "FAIL"), actual
+    if operation == ">=":
+        if isinstance(actual, bool) or not isinstance(actual, (int, float)):
+            return "FAIL", actual
+        return ("PASS" if actual >= expected else "FAIL"), actual
+    if operation == "between":
+        low, high = expected
+        if isinstance(actual, bool) or not isinstance(actual, (int, float)):
+            return "FAIL", actual
+        return ("PASS" if low <= actual <= high else "FAIL"), actual
+    return "REVIEW", actual
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Evaluate a policy JSON file against modeled ORP.4 rules."
+    )
+    parser.add_argument("policy", type=Path)
+    parser.add_argument("--rules", type=Path, default=DEFAULT_RULES)
+    parser.add_argument("--lang", choices=("en", "de"), default="en")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+
+    if not args.policy.is_file():
+        print(f"ERROR: Policy file not found: {args.policy}", file=sys.stderr)
+        return 2
+    if not args.rules.is_file():
+        print(f"ERROR: Rules file not found: {args.rules}", file=sys.stderr)
+        return 2
+
+    policy = json.loads(args.policy.read_text(encoding="utf-8"))
+    rules_document = json.loads(args.rules.read_text(encoding="utf-8"))
+    label_field = "label_de" if args.lang == "de" else "label_en"
+
+    counts = {"PASS": 0, "FAIL": 0, "REVIEW": 0}
+    results = []
+    for rule in rules_document["rules"]:
+        status, actual = evaluate_rule(rule, policy)
+        counts[status] += 1
+        results.append(
+            {
+                "key": rule["key"],
+                "status": status,
+                "actual": actual,
+                "expected": rule["expected"],
+                "label": rule[label_field],
+            }
+        )
+
+    passed_all = counts["FAIL"] == 0 and counts["REVIEW"] == 0
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "environment": policy.get("environment", "unknown"),
+                    "standard": rules_document.get("standard"),
+                    "counts": counts,
+                    "overall": "PASS" if passed_all else "FAIL",
+                    "results": results,
+                },
+                indent=2,
+            )
+        )
+    else:
+        heading = (
+            f"=== BSI ORP.4 Pruefung ({policy.get('environment', 'unknown')}) ==="
+            if args.lang == "de"
+            else f"=== BSI ORP.4 Check ({policy.get('environment', 'unknown')}) ==="
+        )
+        print(heading)
+        for result in results:
+            print(
+                f"[{result['status']:<6}] {result['label']} "
+                f"(actual={result['actual']!r}, expected={result['expected']!r})"
+            )
+        print(
+            f"\nTotals: PASS={counts['PASS']}  FAIL={counts['FAIL']} "
+            f"REVIEW={counts['REVIEW']}"
+        )
+        if passed_all:
+            print("ERGEBNIS: BESTANDEN" if args.lang == "de" else "RESULT: PASS")
+        else:
+            print(
+                "ERGEBNIS: NICHT BESTANDEN"
+                if args.lang == "de"
+                else "RESULT: FAIL"
+            )
+
+    return 0 if passed_all else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

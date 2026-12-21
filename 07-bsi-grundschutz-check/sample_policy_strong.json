@@ -1,0 +1,11 @@
+{
+  "environment": "sample-hardened-office",
+  "min_password_length": 14,
+  "forced_periodic_expiry_days": 0,
+  "max_failed_attempts": 5,
+  "breached_password_check": true,
+  "mfa_enabled_privileged": true,
+  "mfa_enabled_remote_access": true,
+  "shared_admin_accounts": false,
+  "password_manager_approved": true
+}

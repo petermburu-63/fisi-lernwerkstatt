@@ -1,0 +1,11 @@
+{
+  "environment": "sample-weak-office",
+  "min_password_length": 8,
+  "forced_periodic_expiry_days": 90,
+  "max_failed_attempts": 0,
+  "breached_password_check": false,
+  "mfa_enabled_privileged": false,
+  "mfa_enabled_remote_access": false,
+  "shared_admin_accounts": true,
+  "password_manager_approved": false
+}
