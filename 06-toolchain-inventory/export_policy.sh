@@ -3,6 +3,7 @@
 # Verwendet Bash und Standard-Systemwerkzeuge; Python, pip und jq sind nicht nötig.
 
 set -euo pipefail
+export LC_ALL=C
 
 LOGIN_DEFS="/etc/login.defs"
 SSHD_CONFIG="/etc/ssh/sshd_config"
@@ -36,14 +37,29 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+parse_nonneg_long() {
+  local value="$1"
+  [[ "$value" =~ ^[0-9]+$ ]] || return 1
+  while [[ ${#value} -gt 1 && "${value:0:1}" == 0 ]]; do
+    value="${value:1}"
+  done
+  [[ ${#value} -le 19 ]] || return 1
+  if [[ ${#value} -eq 19 && "$value" > "9223372036854775807" ]]; then
+    return 1
+  fi
+  PARSED_NUM=$((10#$value))
+}
+
 json_escape() {
-  local s="$1"
-  s="${s//\\/\\\\}"
-  s="${s//\"/\\\"}"
-  s="${s//$'\n'/\\n}"
-  s="${s//$'\r'/\\r}"
-  s="${s//$'\t'/\\t}"
-  printf '"%s"' "$s"
+  local value="$1"
+  value="${value//\\/\\\\}"
+  value="${value//\"/\\\"}"
+  value="${value//$'\b'/\\b}"
+  value="${value//$'\f'/\\f}"
+  value="${value//$'\n'/\\n}"
+  value="${value//$'\r'/\\r}"
+  value="${value//$'\t'/\\t}"
+  printf '"%s"' "$value"
 }
 
 login_defs_found=false
@@ -52,17 +68,25 @@ pass_max_days=""
 
 if [[ -r "$LOGIN_DEFS" ]]; then
   login_defs_found=true
-  while IFS= read -r line; do
+  while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line%%#*}"
-    line="$(awk '{$1=$1; print}' <<< "$line")"
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
     [[ -z "$line" ]] && continue
-    read -r key val _ <<< "$line" || true
+    key=""
+    value=""
+    extra=""
+    read -r key value extra <<< "$line" || true
     case "$key" in
       PASS_MIN_LEN)
-        [[ "$val" =~ ^[0-9]+$ ]] && pass_min_len="$val"
+        if [[ -z "$extra" ]] && parse_nonneg_long "$value"; then
+          pass_min_len="$PARSED_NUM"
+        fi
         ;;
       PASS_MAX_DAYS)
-        [[ "$val" =~ ^[0-9]+$ ]] && pass_max_days="$val"
+        if [[ -z "$extra" ]] && parse_nonneg_long "$value"; then
+          pass_max_days="$PARSED_NUM"
+        fi
         ;;
     esac
   done < "$LOGIN_DEFS"
@@ -79,20 +103,21 @@ max_auth_tries=""
 parse_sshd_stream() {
   local file="$1"
   local allow_include="$2"
-  local file_path
+  local line key value file_path
+  local -a dropins=()
   [[ -r "$file" ]] || return 0
   sshd_found=true
 
-  while IFS= read -r line; do
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%%#*}"
     line="${line#"${line%%[![:space:]]*}"}"
     line="${line%"${line##*[![:space:]]}"}"
-    [[ -z "$line" || "$line" == \#* ]] && continue
+    [[ -z "$line" ]] && continue
 
-    local key val
     if [[ "$line" =~ ^([^[:space:]=]+)[[:space:]=]+(.+)$ ]]; then
       key="${BASH_REMATCH[1],,}"
-      val="${BASH_REMATCH[2]}"
-      val="${val#"${val%%[![:space:]]*}"}"
+      value="${BASH_REMATCH[2]}"
+      value="${value#"${value%%[![:space:]]*}"}"
     else
       continue
     fi
@@ -103,38 +128,41 @@ parse_sshd_stream() {
     fi
 
     if [[ "$key" == "include" && "$allow_include" == "1" &&
-          "$val" == *"sshd_config.d"* && -d "$SSHD_DIR" ]]; then
+          "$value" == *"sshd_config.d"* && -d "$SSHD_DIR" ]]; then
       shopt -s nullglob
-      local -a dropins=()
       dropins=("$SSHD_DIR"/*.conf)
       shopt -u nullglob
-      local -a sorted_dropins=()
-      while IFS= read -r file_path; do
-        sorted_dropins+=("$file_path")
-      done < <(printf '%s\n' "${dropins[@]}" | LC_ALL=C sort)
-      for file_path in "${sorted_dropins[@]}"; do
+      for file_path in "${dropins[@]}"; do
+        [[ -f "$file_path" ]] || continue
         parse_sshd_stream "$file_path" "0"
+        if [[ "$sshd_match_seen" == "true" ]]; then
+          break
+        fi
       done
+      if [[ "$sshd_match_seen" == "true" ]]; then
+        break
+      fi
       continue
     fi
 
-    val="${val,,}"
+    value="${value,,}"
     case "$key" in
       permitrootlogin)
-        [[ -z "$root_login" ]] && root_login="$val"
+        if [[ -z "$root_login" ]]; then root_login="$value"; fi
         ;;
       passwordauthentication)
-        [[ -z "$pw_auth" ]] && pw_auth="$val"
+        if [[ -z "$pw_auth" ]]; then pw_auth="$value"; fi
         ;;
       kbdinteractiveauthentication|challengeresponseauthentication)
-        [[ -z "$kbd_auth" ]] && kbd_auth="$val"
+        if [[ -z "$kbd_auth" ]]; then kbd_auth="$value"; fi
         ;;
       authenticationmethods)
-        [[ -z "$auth_methods" ]] && auth_methods="$val"
+        if [[ -z "$auth_methods" ]]; then auth_methods="$value"; fi
         ;;
       maxauthtries)
-        [[ -z "$max_auth_tries" && "$val" =~ ^[0-9]+$ ]] &&
-          max_auth_tries="$val"
+        if [[ -z "$max_auth_tries" ]] && parse_nonneg_long "$value"; then
+          max_auth_tries="$PARSED_NUM"
+        fi
         ;;
     esac
   done < "$file"
@@ -143,9 +171,9 @@ parse_sshd_stream() {
 parse_sshd_stream "$SSHD_CONFIG" "1"
 
 host="$(hostname 2>/dev/null || echo unknown)"
-eff_max_tries="$max_auth_tries"
-if [[ -z "$eff_max_tries" && "$sshd_found" == "true" ]]; then
-  eff_max_tries=6
+effective_max_tries="$max_auth_tries"
+if [[ -z "$effective_max_tries" && "$sshd_found" == "true" ]]; then
+  effective_max_tries=6
 fi
 
 emit_str_or_null() {
@@ -162,11 +190,11 @@ if [[ -n "$pass_min_len" ]]; then
 fi
 if [[ -n "$pass_max_days" ]]; then
   mapped_expiry="$pass_max_days"
-  (( pass_max_days >= 99999 )) && mapped_expiry=0
+  if (( 10#$pass_max_days >= 99999 )); then mapped_expiry=0; fi
   printf '  "forced_periodic_expiry_days": %s,\n' "$mapped_expiry"
 fi
-if [[ -n "$eff_max_tries" ]]; then
-  printf '  "max_failed_attempts": %s,\n' "$eff_max_tries"
+if [[ -n "$effective_max_tries" ]]; then
+  printf '  "max_failed_attempts": %s,\n' "$effective_max_tries"
 fi
 printf '  "_raw_sources": {\n'
 printf '    "login_defs_found": %s,\n' "$login_defs_found"
