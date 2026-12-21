@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail-closed policy checker modeled on BSI IT-Grundschutz ORP.4."""
+"""Fail-Closed-Richtlinienprüfer in Anlehnung an BSI IT-Grundschutz ORP.4."""
 
 import argparse
 import json
@@ -35,19 +35,19 @@ def evaluate_rule(rule: dict, policy: dict) -> tuple[str, object]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Evaluate a policy JSON file against modeled ORP.4 rules."
+        description="JSON-Richtlinie gegen modellierte ORP.4-Regeln prüfen."
     )
     parser.add_argument("policy", type=Path)
     parser.add_argument("--rules", type=Path, default=DEFAULT_RULES)
-    parser.add_argument("--lang", choices=("en", "de"), default="en")
+    parser.add_argument("--lang", choices=("en", "de"), default="de")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
     if not args.policy.is_file():
-        print(f"ERROR: Policy file not found: {args.policy}", file=sys.stderr)
+        print(f"FEHLER: Richtliniendatei nicht gefunden: {args.policy}", file=sys.stderr)
         return 2
     if not args.rules.is_file():
-        print(f"ERROR: Rules file not found: {args.rules}", file=sys.stderr)
+        print(f"FEHLER: Regeldatei nicht gefunden: {args.rules}", file=sys.stderr)
         return 2
 
     policy = json.loads(args.policy.read_text(encoding="utf-8"))
@@ -96,7 +96,7 @@ def main() -> int:
                 f"(actual={result['actual']!r}, expected={result['expected']!r})"
             )
         print(
-            f"\nTotals: PASS={counts['PASS']}  FAIL={counts['FAIL']} "
+            f"\nGesamt: PASS={counts['PASS']}  FAIL={counts['FAIL']} "
             f"REVIEW={counts['REVIEW']}"
         )
         if passed_all:

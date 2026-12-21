@@ -1,21 +1,21 @@
 # FiSi-Lernwerkstatt
 
-Hands-on IT systems administration, networking, and defensive security labs built during my TVET/CDACC Level 5 IT & Cybersecurity program in Kenya in preparation for a **2028 *Fachinformatiker für Systemintegration (FiSi)*** *Ausbildung* in Germany.
+Praktische Laborprojekte zur IT-Systemadministration, Netzwerktechnik und defensiven IT-Sicherheit. Sie entstanden im Rahmen meines TVET/CDACC-Programms in IT und Cybersecurity (Level 5) in Kenia als Vorbereitung auf eine **Ausbildung zur Fachinformatikerin beziehungsweise zum Fachinformatiker für Systemintegration (FiSi) ab 2028** in Deutschland.
 
-## Projects
-| # | Folder | Focus | Tech |
+## Projekte
+| # | Ordner | Schwerpunkt | Technologie |
 |---|---|---|---|
-| 01 | [`01-linux-hardening-audit`](01-linux-hardening-audit/) | Read-only Linux security audit (SSH, firewall, `/etc` permissions, UID 0 accounts, ports) | Bash |
-| 02 | [`02-small-office-vlan-dmz`](02-small-office-vlan-dmz/) | 4-VLAN + DMZ subnet plan and default-deny firewall matrix | Networking / Docs |
-| 03 | [`03-ssh-log-analyzer`](03-ssh-log-analyzer/) | Parse `auth.log`, count failures, and highlight accepted logins | Python 3 |
-| 04 | [`04-backup-integrity-check`](04-backup-integrity-check/) | SHA-256 baseline manifest and drift detector | Python 3 |
-| 05 | [`05-service-health-monitor`](05-service-health-monitor/) | DNS, TCP, and HTTP/HTTPS availability monitor | Python 3 |
-| 06 | [`06-toolchain-inventory`](06-toolchain-inventory/) | Tool availability and read-only password/SSH policy collectors | Python 3, C, Bash |
-| 07 | [`07-bsi-grundschutz-check`](07-bsi-grundschutz-check/) | Fail-closed policy checker modeled on BSI IT-Grundschutz ORP.4 | Python 3, JSON |
+| 01 | [`01-linux-hardening-audit`](01-linux-hardening-audit/) | Schreibgeschützte Linux-Sicherheitsprüfung (SSH, Firewall, `/etc`-Berechtigungen, UID-0-Konten und Ports) | Bash |
+| 02 | [`02-small-office-vlan-dmz`](02-small-office-vlan-dmz/) | Aufbau mit vier VLANs und DMZ sowie Default-Deny-Firewall-Matrix | Netzwerk / Dokumentation |
+| 03 | [`03-ssh-log-analyzer`](03-ssh-log-analyzer/) | Auswertung von `auth.log`, Zählung von Fehlversuchen und Hervorhebung erfolgreicher Anmeldungen | Python 3 |
+| 04 | [`04-backup-integrity-check`](04-backup-integrity-check/) | SHA-256-Ausgangsbestand und Erkennung von Änderungen | Python 3 |
+| 05 | [`05-service-health-monitor`](05-service-health-monitor/) | Verfügbarkeitsprüfung für DNS, TCP und HTTP/HTTPS | Python 3 |
+| 06 | [`06-toolchain-inventory`](06-toolchain-inventory/) | Prüfung verfügbarer Werkzeuge und lesende Erfassung von Passwort-/SSH-Richtlinien | Python 3, C, Bash |
+| 07 | [`07-bsi-grundschutz-check`](07-bsi-grundschutz-check/) | Prüfer nach dem BSI-Konzept für IT-Grundschutz und ORP.4 | Python 3, JSON |
 
-Interview & concept notes: [`NOTES.md`](NOTES.md)
+Interview- und Fachbegriffe: [`NOTES.md`](NOTES.md)
 
-> All scripts are **defensive and read-only** or are tested against local lab and synthetic data.
+> Alle Skripte sind **defensiv und lesend** oder werden ausschließlich mit lokalen Labor- oder Testdaten geprüft.
 
 ---
 

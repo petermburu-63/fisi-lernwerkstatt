@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create and verify SHA-256 integrity manifests for local directories."""
+"""SHA-256-Prüfbestände für lokale Verzeichnisse erstellen und verifizieren."""
 
 import argparse
 import hashlib
@@ -33,7 +33,7 @@ def collect_hashes(root: Path, manifest_path: Path) -> dict[str, str]:
 
 def create_manifest(target: Path, manifest_path: Path) -> int:
     if not target.is_dir():
-        print(f"ERROR: Directory not found: {target}", file=sys.stderr)
+        print(f"FEHLER: Verzeichnis nicht gefunden: {target}", file=sys.stderr)
         return 2
 
     files = collect_hashes(target, manifest_path)
@@ -47,16 +47,16 @@ def create_manifest(target: Path, manifest_path: Path) -> int:
     manifest_path.write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
-    print(f"Manifest written: {manifest_path} ({len(files)} files)")
+    print(f"Prüfbestand geschrieben: {manifest_path} ({len(files)} Dateien)")
     return 0
 
 
 def verify_manifest(target: Path, manifest_path: Path) -> int:
     if not target.is_dir():
-        print(f"ERROR: Directory not found: {target}", file=sys.stderr)
+        print(f"FEHLER: Verzeichnis nicht gefunden: {target}", file=sys.stderr)
         return 2
     if not manifest_path.is_file():
-        print(f"ERROR: Manifest not found: {manifest_path}", file=sys.stderr)
+        print(f"FEHLER: Prüfbestand nicht gefunden: {manifest_path}", file=sys.stderr)
         return 2
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -69,39 +69,39 @@ def verify_manifest(target: Path, manifest_path: Path) -> int:
     missing = sorted(name for name in expected if name not in actual)
     added = sorted(name for name in actual if name not in expected)
 
-    print(f"=== Backup Integrity Check ({target}) ===")
-    print(f"Baseline files : {len(expected)}")
-    print(f"Current files  : {len(actual)}")
-    print(f"Modified       : {len(modified)}")
-    print(f"Missing        : {len(missing)}")
-    print(f"Added          : {len(added)}")
+    print(f"=== Prüfung der Backup-Integrität ({target}) ===")
+    print(f"Ausgangsbestand : {len(expected)}")
+    print(f"Aktueller Bestand: {len(actual)}")
+    print(f"Verändert       : {len(modified)}")
+    print(f"Fehlend         : {len(missing)}")
+    print(f"Neu             : {len(added)}")
 
     for name in modified:
-        print(f"  MODIFIED  {name}")
+        print(f"  VERÄNDERT  {name}")
     for name in missing:
-        print(f"  MISSING   {name}")
+        print(f"  FEHLEND    {name}")
     for name in added:
-        print(f"  ADDED     {name}")
+        print(f"  NEU        {name}")
 
     if modified or missing or added:
-        print("RESULT: FAIL (integrity drift detected)")
+        print("ERGEBNIS: FEHLGESCHLAGEN (Integritätsabweichung erkannt)")
         return 1
 
-    print("RESULT: PASS (all SHA-256 checksums match)")
+    print("ERGEBNIS: BESTANDEN (alle SHA-256-Prüfsummen stimmen)")
     return 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Create or verify SHA-256 backup manifests."
+        description="SHA-256-Prüfbestände für Backups erstellen oder verifizieren."
     )
     subcommands = parser.add_subparsers(dest="command", required=True)
 
-    create = subcommands.add_parser("create", help="Create a baseline manifest")
+    create = subcommands.add_parser("create", help="Ausgangsbestand erstellen")
     create.add_argument("directory", type=Path)
     create.add_argument("--manifest", type=Path, default=Path("manifest.json"))
 
-    verify = subcommands.add_parser("verify", help="Verify against a manifest")
+    verify = subcommands.add_parser("verify", help="Gegen einen Prüfbestand verifizieren")
     verify.add_argument("directory", type=Path)
     verify.add_argument("--manifest", type=Path, default=Path("manifest.json"))
 

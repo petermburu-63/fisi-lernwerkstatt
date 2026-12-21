@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Lightweight DNS, TCP port, and HTTP/HTTPS health checker (stdlib only)."""
+"""Leichter DNS-, TCP-Port- und HTTP-/HTTPS-Prüfer (nur Standardbibliothek)."""
 
 import socket
 import time
 import urllib.error
 import urllib.request
 
-# Edit targets for your own home lab or public endpoints you own/are allowed to check
+# Ziele für das eigene Labor oder öffentlich zugelassene Dienste eintragen
 TCP_TARGETS = [
-    ("localhost", 22, "Local SSH"),
-    ("1.1.1.1", 53, "Cloudflare DNS"),
+    ("localhost", 22, "Lokales SSH"),
+    ("1.1.1.1", 53, "Cloudflare-DNS"),
 ]
 
 HTTP_TARGETS = [
-    ("https://example.com", "Example Web Check"),
+    ("https://example.com", "Beispiel-Webprüfung"),
 ]
 
 
@@ -43,15 +43,15 @@ def check_http(url: str, timeout: float = 5.0):
 
 
 def main():
-    print("=== Lab Service Health Monitor ===")
+    print("=== Dienstüberwachung für das Labor ===")
     for host, port, label in TCP_TARGETS:
         ok, detail = check_tcp(host, port)
-        status = "UP  " if ok else "DOWN"
+        status = "ERREICHBAR" if ok else "NICHT ERREICHBAR"
         print(f"[{status}] TCP  {label:<20} {host}:{port:<5} -> {detail}")
 
     for url, label in HTTP_TARGETS:
         ok, detail = check_http(url)
-        status = "UP  " if ok else "DOWN"
+        status = "ERREICHBAR" if ok else "NICHT ERREICHBAR"
         print(f"[{status}] HTTP {label:<20} {url:<26} -> {detail}")
 
 

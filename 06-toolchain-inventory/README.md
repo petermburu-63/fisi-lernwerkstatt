@@ -1,30 +1,30 @@
 # 06-toolchain-inventory
 
-Lab 06 contains two read-only system inventory exercises: a Python tool-availability check and C/Bash collectors for selected local password and SSH configuration settings.
+Lab 06 enthält zwei lesende Systemprüfungen: eine Python-Prüfung verfügbarer Werkzeuge und C-/Bash-Sammler für ausgewählte lokale Passwort- und SSH-Einstellungen.
 
-The exported JSON can be reviewed with `07-bsi-grundschutz-check/check_orp4.py` when the required policy fields are available.
+Die erzeugte JSON-Datei kann mit `07-bsi-grundschutz-check/check_orp4.py` geprüft werden, sobald die benötigten Richtlinienfelder vorhanden sind.
 
-## Tool availability check
+## Verfügbarkeit der Werkzeuge prüfen
 
 ```bash
 python3 check_tools.py
 ```
 
-The output shows each selected tool and its executable path, or `not installed` if it is unavailable. The script does not execute the listed tools.
+Die Ausgabe zeigt jedes ausgewählte Werkzeug und den Pfad zur ausführbaren Datei. Ist ein Werkzeug nicht verfügbar, steht dort `nicht installiert`. Das Skript führt die Werkzeuge nicht aus.
 
-## Export selected policy settings
+## Ausgewählte Richtlinien exportieren
 
-The C and Bash versions read `/etc/login.defs` and the global SSH daemon configuration, including matching files from `sshd_config.d`. Both emit draft JSON to standard output and support alternate input paths for local testing.
+Die C- und Bash-Varianten lesen `/etc/login.defs` sowie die globale SSH-Konfiguration einschließlich passender Dateien in `sshd_config.d`. Beide geben einen JSON-Entwurf auf der Standardausgabe aus und unterstützen alternative Eingabepfade für lokale Tests.
 
 ```bash
 gcc -std=c11 -Wall -Wextra -Werror -O2 -o export_policy export_policy.c
 ./export_policy > draft_policy.json
 
-# Or use the Bash implementation
+# Oder die Bash-Variante verwenden
 bash export_policy.sh > draft_policy.json
 ```
 
-Both versions can be tested with fixture files instead of system configuration:
+Beide Varianten können statt der echten Systemkonfiguration mit Testdateien geprüft werden:
 
 ```bash
 ./export_policy \
@@ -33,15 +33,11 @@ Both versions can be tested with fixture files instead of system configuration:
   --sshd-dir ./fixtures/sshd_config.d
 ```
 
-Run the parity tests with:
+Die Vergleichstests werden wie folgt ausgeführt:
 
 ```bash
 cd 06-toolchain-inventory
 python3 -m unittest -v test_export_policy.py
 ```
 
-The output is a draft for review, not a definitive effective-configuration report. OpenSSH configuration has additional rules; validate the effective settings with `sshd -T` where available. Treat generated output as potentially sensitive and do not publish it without reviewing it.
-
-## Kurzbeschreibung (Deutsch)
-
-Lab 06 umfasst zwei lesende Bestandsaufnahmen: Ein Python-Skript prüft die Verfügbarkeit ausgewählter Werkzeuge; Programme in C und Bash sammeln ausgewählte lokale Passwort- und SSH-Konfigurationen und geben einen JSON-Entwurf aus. Die Konfigurationssammler verändern keine Systemeinstellungen. Das Ergebnis muss fachlich geprüft werden; für die effektive SSH-Konfiguration sollte nach Möglichkeit `sshd -T` verwendet werden.
+Die Ausgabe ist ein Entwurf zur manuellen Prüfung und kein vollständiger Bericht über die effektive Konfiguration. OpenSSH enthält weitere Regeln. Prüfen Sie die aktive Konfiguration deshalb nach Möglichkeit mit `sshd -T`. Behandeln Sie erzeugte Richtlinieninformationen als sensibel und veröffentlichen Sie sie erst nach einer Prüfung.

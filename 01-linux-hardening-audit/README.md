@@ -1,10 +1,10 @@
 # 01-linux-hardening-audit
 
-Read-only Bash audit for Ubuntu and WSL environments. It records SSH and firewall status, permissions below `/etc`, accounts with UID `0`, listening TCP/UDP ports, and the available toolchain.
+Schreibgeschütztes Bash-Skript zur Prüfung von Ubuntu- und WSL-Systemen. Es erfasst den SSH- und Firewallstatus, Berechtigungen unter `/etc`, Konten mit UID `0`, offene TCP-/UDP-Ports und verfügbare Werkzeuge.
 
-The script does not change configuration or service state. For an authoritative SSH effective configuration, run `sudo sshd -T`; for firewall state, run `sudo ufw status verbose` on systems with UFW.
+Das Skript verändert weder Konfiguration noch Dienste. Die maßgebliche effektive SSH-Konfiguration liefert `sudo sshd -T`; den Firewallstatus auf UFW-Systemen zeigt `sudo ufw status verbose`.
 
-## Run
+## Ausführen
 
 ```bash
 bash audit.sh --out audit_report.md

@@ -1,6 +1,6 @@
-# FiSi Interview Notes (DE / EN)
+# FiSi-Interviewvorbereitung
 
-| Repo | German Keywords | 1-Sentence Interview Answer (DE) |
+| Bereich | Deutsche Fachbegriffe | Kurze Antwort im Interview |
 |---|---|---|
 | `01-linux-hardening-audit` | *Systemhärtung, SSH, Firewall, Dateiberechtigungen* | „Das Skript prüft lesend, ob SSH-Root-Login gesperrt, die Firewall aktiv und `/etc` sauber geschützt ist – ohne etwas zu verändern.“ |
 | `02-small-office-vlan-dmz` | *Netzwerksegmentierung, VLAN, DMZ, Minimalprinzip (Least Privilege)* | „Ich habe Verwaltung, Mitarbeiter, Gäste und DMZ per VLAN getrennt und eine Default-Deny-Firewall-Matrix erstellt.“ |
@@ -10,8 +10,8 @@
 | `06-toolchain-inventory` | *Systeminventar, SSH-Konfiguration, Richtlinienprüfung, Werkzeuge* | „Ich prüfe lesend, welche Werkzeuge verfügbar sind und exportiere ausgewählte SSH- und Passwortrichtlinien als JSON-Entwurf, den ich anschließend mit der effektiven Konfiguration abgleiche.“ |
 | `07-bsi-grundschutz-check` | *BSI IT-Grundschutz, ORP.4, Policy-as-Code, Fail-Closed* | „Der Prüfer vergleicht JSON-Richtlinien mit einem modellierten ORP.4-Baseline und markiert fehlende Nachweise als REVIEW.“ |
 
-## Core Reminders
+## Wichtige Hinweise
 
-- **Never commit real secrets or private home logs.** Always verify `git status` and `.gitignore` before pushing.
-- **If an *Ausbilder* points at one line of code:** explain the *problem it solves first*, then what the line checks—honesty beats buzzwords.
-- **Why standard libraries and system tools only?** Fewer dependencies and easier auditing in security-sensitive Linux environments.
+- **Niemals echte Zugangsdaten oder private Heimnetz-Protokolle einchecken.** Vor jedem Push `git status` und `.gitignore` prüfen.
+- **Wenn ein Ausbilder oder eine Ausbilderin auf eine Codezeile zeigt:** Zuerst das gelöste Problem erklären und dann die Prüfung der Zeile beschreiben. Ehrlichkeit wirkt besser als Fachbegriffe ohne Verständnis.
+- **Warum werden vor allem Standardbibliotheken und Systemwerkzeuge verwendet?** Weniger Abhängigkeiten, einfachere Prüfung und vorhersehbarereres Verhalten in sicherheitskritischen Linux-Systemen.

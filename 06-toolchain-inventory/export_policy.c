@@ -1,7 +1,7 @@
 /*
- * export_policy.c — Read-only Ubuntu/WSL configuration collector for Lab 06.
- * Reads /etc/login.defs, sshd_config, and matching SSH drop-in files, then
- * prints a draft JSON policy. This does not change system configuration.
+ * export_policy.c — Schreibgeschützter Ubuntu-/WSL-Konfigurationssammler für Lab 06.
+ * Liest /etc/login.defs, sshd_config und passende SSH-Drop-in-Dateien.
+ * Gibt einen JSON-Entwurf aus, ohne die Systemkonfiguration zu verändern.
  */
 
 #define _POSIX_C_SOURCE 200809L
@@ -263,8 +263,8 @@ static void parse_sshd_file(const char *path, const char *dropin_dir,
 
 static void print_usage(const char *prog) {
     fprintf(stderr,
-            "Usage: %s [--login-defs PATH] [--sshd-config PATH] "
-            "[--sshd-dir PATH]\n",
+            "Aufruf: %s [--login-defs PFAD] [--sshd-config PFAD] "
+            "[--sshd-dir PFAD]\n",
             prog);
 }
 

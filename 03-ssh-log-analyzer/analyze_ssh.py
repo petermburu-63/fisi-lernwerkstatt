@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only SSH auth.log parser for detecting repeated failed logins."""
+"""Schreibgeschützter SSH-Parser zur Erkennung wiederholter Fehlanmeldungen."""
 
 import argparse
 import re
@@ -38,37 +38,37 @@ def parse_log(log_path: Path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Analyze SSH auth.log entries.")
-    parser.add_argument("logfile", type=Path, help="Path to auth.log file")
+    parser = argparse.ArgumentParser(description="SSH-Einträge aus einer auth.log-Datei auswerten.")
+    parser.add_argument("logfile", type=Path, help="Pfad zur auth.log-Datei")
     parser.add_argument(
-        "--threshold", type=int, default=5, help="Flag IPs with >= N failures"
+        "--threshold", type=int, default=5, help="IP-Adressen ab >= N Fehlversuchen kennzeichnen"
     )
     args = parser.parse_args()
 
     if not args.logfile.exists():
-        raise SystemExit(f"Log file not found: {args.logfile}")
+        raise SystemExit(f"Protokolldatei nicht gefunden: {args.logfile}")
 
     failed_by_ip, users_by_ip, accepted = parse_log(args.logfile)
 
-    print(f"=== SSH Log Summary ({args.logfile}) ===")
-    print(f"Threshold: >= {args.threshold} failed attempts\n")
+    print(f"=== Auswertung der SSH-Protokolldatei ({args.logfile}) ===")
+    print(f"Schwellenwert: >= {args.threshold} Fehlversuche\n")
 
-    print("[Flagged IPs - Possible Brute Force]")
+    print("[Kenngezeichnete IP-Adressen - möglicher Brute-Force-Angriff]")
     flagged = [(ip, n) for ip, n in failed_by_ip.most_common() if n >= args.threshold]
     if not flagged:
-        print("  None")
+        print("  Keine")
     for ip, count in flagged:
         users = ", ".join(sorted(users_by_ip[ip]))
-        print(f"  ALERT  {ip:<15}  failures={count:<4}  users=[{users}]")
+        print(f"  WARNUNG  {ip:<15}  Fehlversuche={count:<4}  Benutzer=[{users}]")
 
-    print("\n[All Failed Sources]")
+    print("\n[Alle Herkunftsadressen mit Fehlversuchen]")
     for ip, count in failed_by_ip.most_common():
-        print(f"  {ip:<15}  failures={count}")
+        print(f"  {ip:<15}  Fehlversuche={count}")
 
-    print("\n[Accepted Logins]")
+    print("\n[Erfolgreiche Anmeldungen]")
     for ip, user, method in accepted:
-        note = "  <- check: password login" if method == "password" else ""
-        print(f"  OK     {ip:<15}  user={user:<10}  method={method}{note}")
+        note = "  <- prüfen: Anmeldung mit Passwort" if method == "password" else ""
+        print(f"  OK     {ip:<15}  Benutzer={user:<10}  Methode={method}{note}")
 
 
 if __name__ == "__main__":
