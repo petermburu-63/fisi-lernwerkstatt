@@ -7,3 +7,10 @@ Schreibgeschütztes Python-3-Skript zur Auswertung von Linux-`auth.log`-Dateien.
 ```bash
 python3 analyze_ssh.py sample_auth.log --threshold 5
 ```
+
+Beispielausgabe:
+
+```text
+WARNUNG  198.51.100.14    Fehlversuche=5     Benutzer=[admin, root, test]
+WARNUNG  192.0.2.77       Fehlversuche=5     Benutzer=[guest, oracle, postgres, root]
+```

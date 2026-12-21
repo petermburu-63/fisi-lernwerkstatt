@@ -41,3 +41,13 @@ python3 -m unittest -v test_export_policy.py
 ```
 
 Die Ausgabe ist ein Entwurf zur manuellen Prüfung und kein vollständiger Bericht über die effektive Konfiguration. OpenSSH enthält weitere Regeln. Prüfen Sie die aktive Konfiguration deshalb nach Möglichkeit mit `sshd -T`. Behandeln Sie erzeugte Richtlinieninformationen als sensibel und veröffentlichen Sie sie erst nach einer Prüfung.
+
+Ist `MaxAuthTries` nicht ausdrücklich gesetzt, gibt OpenSSH standardmäßig `6` an. Dieser Wert erfüllt deshalb die Lab-07-Regel `[1, 5]` nicht und führt zu einer Abweichung. Die Zusammenfassung enthält sowohl den berechneten Wert als auch den Rohwert `MaxAuthTries_explicit`.
+
+Beispielausgabe:
+
+```text
+"min_password_length": 12,
+"forced_periodic_expiry_days": 0,
+"max_failed_attempts": 4
+```

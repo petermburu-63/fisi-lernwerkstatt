@@ -8,7 +8,7 @@
 | `04-backup-integrity-check` | *Prüfsumme (SHA-256), Datenintegrität, Backup-Verifizierung, Exit-Code* | „Ein Backup gilt nur als sicher, wenn man es prüft – per SHA-256 erkennt mein Skript veränderte, fehlende oder neue Dateien.“ |
 | `05-service-health-monitor` | *Verfügbarkeit, DNS, TCP-Port, Latenz, Monitoring* | „Es misst regelmäßig Erreichbarkeit und Antwortzeit von DNS-, TCP- und HTTP-Diensten und meldet Ausfälle sofort.“ |
 | `06-toolchain-inventory` | *Systeminventar, SSH-Konfiguration, Richtlinienprüfung, Werkzeuge* | „Ich prüfe lesend, welche Werkzeuge verfügbar sind und exportiere ausgewählte SSH- und Passwortrichtlinien als JSON-Entwurf, den ich anschließend mit der effektiven Konfiguration abgleiche.“ |
-| `07-bsi-grundschutz-check` | *BSI IT-Grundschutz, ORP.4, Policy-as-Code, Fail-Closed* | „Der Prüfer vergleicht JSON-Richtlinien mit einem modellierten ORP.4-Baseline und markiert fehlende Nachweise als REVIEW.“ |
+| `07-bsi-grundschutz-check` | *BSI IT-Grundschutz, ORP.4, Policy-as-Code, Fail-Closed* | „Der Prüfer vergleicht JSON-Richtlinien mit einer modellierten ORP.4-Ausgangsbasis und markiert fehlende Nachweise als REVIEW.“ |
 
 ## Wichtige Hinweise
 

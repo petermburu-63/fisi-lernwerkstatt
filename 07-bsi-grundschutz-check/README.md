@@ -12,3 +12,11 @@ python3 check_orp4.py sample_policy_weak.json
 ```
 
 Dies ist eine Lernimplementierung und kein offizielles BSI-Prüfwerkzeug oder Zertifizierungsverfahren.
+
+Beispielausgabe:
+
+```text
+[PASS  ] Mindestpasswortlaenge >= 12 Zeichen
+[FAIL  ] Kein pauschaler zeitgesteuerter Passwortwechsel
+Gesamt: PASS=1  FAIL=7  REVIEW=0
+```

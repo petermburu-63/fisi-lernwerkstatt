@@ -1,61 +1,79 @@
 {
-  "standard": "BSI-IT-Grundschutz ORP.4 - modellierte Ausgangsbasis",
+  "standard": "BSI-IT-Grundschutz ORP.4 - modellierte Lern-Ausgangsbasis",
+  "edition": "modelliert für 2026",
+  "source": "https://www.bsi.bund.de/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/IT-Grundschutz-Kompendium/it-grundschutz-kompendium_node.html",
   "rules": [
     {
       "key": "min_password_length",
       "op": ">=",
       "expected": 12,
       "label_en": "Minimum password length >= 12 characters",
-      "label_de": "Mindestpasswortlaenge >= 12 Zeichen"
+      "label_de": "Mindestpasswortlaenge >= 12 Zeichen",
+      "requirement_id": "ORP.4-01",
+      "rationale": "Längere Passwörter erschweren systematische Erratungsangriffe."
     },
     {
       "key": "forced_periodic_expiry_days",
       "op": "==",
       "expected": 0,
       "label_en": "No blanket forced periodic password expiry",
-      "label_de": "Kein pauschaler zeitgesteuerter Passwortwechsel"
+      "label_de": "Kein pauschaler zeitgesteuerter Passwortwechsel",
+      "requirement_id": "ORP.4-02",
+      "rationale": "Pauschale Wechsel führen häufig zu vorhersehbaren Musteränderungen."
     },
     {
       "key": "max_failed_attempts",
       "op": "between",
       "expected": [1, 5],
       "label_en": "Lockout threshold between 1 and 5 failed attempts",
-      "label_de": "Sperrschwelle zwischen 1 und 5 Fehlversuchen"
+      "label_de": "Sperrschwelle zwischen 1 und 5 Fehlversuchen",
+      "requirement_id": "ORP.4-03",
+      "rationale": "Eine begrenzte Sperrschwelle reduziert das Missbrauchsrisiko."
     },
     {
       "key": "breached_password_check",
       "op": "==",
       "expected": true,
       "label_en": "Breached or banned-password check active",
-      "label_de": "Pruefung auf geleakte oder verbotene Passwoerter aktiv"
+      "label_de": "Pruefung auf geleakte oder verbotene Passwoerter aktiv",
+      "requirement_id": "ORP.4-04",
+      "rationale": "Bekannte kompromittierte Werte sollen nicht erneut verwendet werden."
     },
     {
       "key": "mfa_enabled_privileged",
       "op": "==",
       "expected": true,
       "label_en": "MFA enabled for privileged accounts",
-      "label_de": "MFA fuer privilegierte Konten aktiv"
+      "label_de": "MFA fuer privilegierte Konten aktiv",
+      "requirement_id": "ORP.4-05",
+      "rationale": "Privilegierte Konten benötigen zusätzliche Nachweisfaktoren."
     },
     {
       "key": "mfa_enabled_remote_access",
       "op": "==",
       "expected": true,
       "label_en": "MFA enabled for remote access",
-      "label_de": "MFA fuer Fernzugriff aktiv"
+      "label_de": "MFA fuer Fernzugriff aktiv",
+      "requirement_id": "ORP.4-06",
+      "rationale": "Fernzugriff benötigt zusätzlichen Schutz gegen gestohlene Zugangsdaten."
     },
     {
       "key": "shared_admin_accounts",
       "op": "==",
       "expected": false,
       "label_en": "No shared admin accounts in regular use",
-      "label_de": "Keine geteilten Admin-Konten im Regelbetrieb"
+      "label_de": "Keine geteilten Admin-Konten im Regelbetrieb",
+      "requirement_id": "ORP.4-07",
+      "rationale": "Persönliche Konten ermöglichen Zuordnung und Nachvollziehbarkeit."
     },
     {
       "key": "password_manager_approved",
       "op": "==",
       "expected": true,
       "label_en": "Approved password manager available",
-      "label_de": "Freigegebener Passwortmanager vorhanden"
+      "label_de": "Freigegebener Passwortmanager vorhanden",
+      "requirement_id": "ORP.4-08",
+      "rationale": "Ein freigegebener Passwortmanager unterstützt eindeutige Zugangsdaten."
     }
   ]
 }

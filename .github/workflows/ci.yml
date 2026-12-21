@@ -23,11 +23,16 @@ jobs:
 
       - name: Bash-Syntax prüfen
         run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+          shellcheck 01-linux-hardening-audit/audit.sh 06-toolchain-inventory/export_policy.sh
           bash -n 01-linux-hardening-audit/audit.sh
           bash -n 06-toolchain-inventory/export_policy.sh
 
       - name: Python-Dateien kompilieren
         run: |
+          python3 -m pip install --disable-pip-version-check ruff
+          ruff check 03-ssh-log-analyzer 04-backup-integrity-check 05-service-health-monitor 06-toolchain-inventory 07-bsi-grundschutz-check
           python3 -m py_compile \
             03-ssh-log-analyzer/analyze_ssh.py \
             04-backup-integrity-check/backup_verify.py \
@@ -49,7 +54,11 @@ jobs:
           python3 04-backup-integrity-check/backup_verify.py create "$tmpdir" --manifest /tmp/manifest.json
           python3 04-backup-integrity-check/backup_verify.py verify "$tmpdir" --manifest /tmp/manifest.json
           echo "changed" > "$tmpdir/app.conf"
-          if python3 04-backup-integrity-check/backup_verify.py verify "$tmpdir" --manifest /tmp/manifest.json; then
+          set +e
+          python3 04-backup-integrity-check/backup_verify.py verify "$tmpdir" --manifest /tmp/manifest.json
+          tamper_rc=$?
+          set -e
+          if [ "$tamper_rc" -ne 1 ]; then
             echo "Tampering should have been detected" >&2
             exit 1
           fi
@@ -59,6 +68,13 @@ jobs:
           python3 06-toolchain-inventory/check_tools.py
           python3 -m unittest -v 06-toolchain-inventory/test_export_policy.py
 
+      - name: Unit-Tests der Labor-Skripte
+        run: |
+          python3 -m unittest discover -v -s 03-ssh-log-analyzer -p 'test_*.py'
+          python3 -m unittest discover -v -s 04-backup-integrity-check -p 'test_*.py'
+          python3 -m unittest discover -v -s 05-service-health-monitor -p 'test_*.py'
+          python3 -m unittest discover -v -s 07-bsi-grundschutz-check -p 'test_*.py'
+
       - name: Lab 07 prüfen
         run: |
           python3 07-bsi-grundschutz-check/check_orp4.py 07-bsi-grundschutz-check/sample_policy_strong.json --lang en
@@ -67,3 +83,4 @@ jobs:
           weak_rc=$?
           set -e
           test "$weak_rc" -eq 1
+          python3 07-bsi-grundschutz-check/check_orp4.py 07-bsi-grundschutz-check/sample_policy_strong.json --json

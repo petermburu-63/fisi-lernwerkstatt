@@ -23,6 +23,8 @@ def collect_hashes(root: Path, manifest_path: Path) -> dict[str, str]:
     resolved_manifest = manifest_path.resolve()
     hashes = {}
     for item in sorted(root.rglob("*")):
+        if item.is_symlink():
+            continue
         if not item.is_file():
             continue
         if item.resolve() == resolved_manifest:
@@ -59,7 +61,22 @@ def verify_manifest(target: Path, manifest_path: Path) -> int:
         print(f"FEHLER: Prüfbestand nicht gefunden: {manifest_path}", file=sys.stderr)
         return 2
 
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(
+            f"FEHLER: Prüfbestand enthält ungültiges JSON: "
+            f"{manifest_path} ({exc})",
+            file=sys.stderr,
+        )
+        return 2
+    if manifest.get("algorithm") != "sha256":
+        print(
+            f"FEHLER: Nicht unterstützter Prüfalgorithmus in "
+            f"{manifest_path}",
+            file=sys.stderr,
+        )
+        return 2
     expected = manifest.get("files", {})
     actual = collect_hashes(target, manifest_path)
 
