@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/petermburu-63/fisi-lernwerkstatt/actions/workflows/ci.yml/badge.svg)](https://github.com/petermburu-63/fisi-lernwerkstatt/actions/workflows/ci.yml)
 
-Praktische Laborprojekte zur IT-Systemadministration, Netzwerktechnik und defensiven IT-Sicherheit. Sie entstanden im Rahmen meines TVET/CDACC-Programms in IT und Cybersecurity (Level 5) in Kenia als Vorbereitung auf eine **Ausbildung zur Fachinformatikerin beziehungsweise zum Fachinformatiker für Systemintegration (FiSi) ab 2028** in Deutschland.
+Praktische Laborprojekte zur IT-Systemadministration, Netzwerktechnik und defensiven IT-Sicherheit. Sie entstanden im Rahmen meines TVET/CDACC-Programms in IT und Cybersecurity (Level 5) in Kenia als Vorbereitung auf eine **Ausbildung zum Fachinformatiker für Systemintegration (FiSi) ab 2027** in Deutschland.
 
 ## Projekte
 | # | Ordner | Schwerpunkt | Technologie |
@@ -13,7 +13,7 @@ Praktische Laborprojekte zur IT-Systemadministration, Netzwerktechnik und defens
 | 04 | [`04-backup-integrity-check`](04-backup-integrity-check/) | SHA-256-Ausgangsbestand und Erkennung von Änderungen | Python 3 |
 | 05 | [`05-service-health-monitor`](05-service-health-monitor/) | Verfügbarkeitsprüfung für DNS, TCP und HTTP/HTTPS | Python 3 |
 | 06 | [`06-toolchain-inventory`](06-toolchain-inventory/) | Prüfung verfügbarer Werkzeuge und lesende Erfassung von Passwort-/SSH-Richtlinien | Python 3, C, Bash |
-| 07 | [`07-bsi-grundschutz-check`](07-bsi-grundschutz-check/) | Prüfer nach dem BSI-Konzept für IT-Grundschutz und ORP.4 | Python 3, JSON |
+| 07 | [`07-bsi-grundschutz-check`](07-bsi-grundschutz-check/) | Lern-Prüfer mit eigenen Regeln in Anlehnung an den BSI-Grundschutz++ | Python 3, JSON |
 
 Interview- und Fachbegriffe: [`NOTES.md`](NOTES.md)
 
@@ -32,7 +32,7 @@ Die Skripte werden ohne Drittanbieter-Pakete ausgeführt. Optional können Shell
 
 ## Kurzbeschreibung (Deutsch)
 
-Praktische Laborprojekte aus den Bereichen **Linux-Systemadministration, Netzwerksegmentierung und IT-Sicherheit**, erstellt während meiner IT-/Cybersecurity-Ausbildung (Level 5) in Kenia zur Vorbereitung auf eine **Ausbildung als Fachinformatiker für Systemintegration (FiSi) ab 2028** in Deutschland.
+Praktische Laborprojekte aus den Bereichen **Linux-Systemadministration, Netzwerksegmentierung und IT-Sicherheit**, erstellt während meiner IT-/Cybersecurity-Ausbildung (Level 5) in Kenia zur Vorbereitung auf eine **Ausbildung als Fachinformatiker für Systemintegration (FiSi) ab 2027** in Deutschland.
 
 Alle Projekte nutzen überwiegend Bordmittel (Bash, C-Standardbibliothek und Python-Standardbibliothek), arbeiten **defensiv und lesend** (ohne Systeme zu verändern) und sind auf Deutsch dokumentiert. Lab 07 bietet zusätzlich englische Ausgabebezeichnungen. Die wichtigsten Fachbegriffe und Gesprächsnotizen befinden sich in [`NOTES.md`](NOTES.md).
 
