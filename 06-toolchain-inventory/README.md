@@ -2,6 +2,8 @@
 
 Lab 06 contains two read-only system inventory exercises: a Python tool-availability check and C/Bash collectors for selected local password and SSH configuration settings.
 
+The exported JSON can be reviewed with `07-bsi-grundschutz-check/check_orp4.py` when the required policy fields are available.
+
 ## Tool availability check
 
 ```bash

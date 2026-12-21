@@ -1,0 +1,69 @@
+name: CI Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Bash syntax
+        run: |
+          bash -n 01-linux-hardening-audit/audit.sh
+          bash -n 06-toolchain-inventory/export_policy.sh
+
+      - name: Compile Python files
+        run: |
+          python3 -m py_compile \
+            03-ssh-log-analyzer/analyze_ssh.py \
+            04-backup-integrity-check/backup_verify.py \
+            05-service-health-monitor/health_check.py \
+            06-toolchain-inventory/check_tools.py \
+            06-toolchain-inventory/test_export_policy.py \
+            07-bsi-grundschutz-check/check_orp4.py
+
+      - name: Run Lab 01 audit
+        run: bash 01-linux-hardening-audit/audit.sh --out /tmp/audit_report.md
+
+      - name: Run Lab 03 analyzer
+        run: python3 03-ssh-log-analyzer/analyze_ssh.py 03-ssh-log-analyzer/sample_auth.log --threshold 5
+
+      - name: Test Lab 04 integrity checker
+        run: |
+          tmpdir=$(mktemp -d)
+          echo "original" > "$tmpdir/app.conf"
+          python3 04-backup-integrity-check/backup_verify.py create "$tmpdir" --manifest /tmp/manifest.json
+          python3 04-backup-integrity-check/backup_verify.py verify "$tmpdir" --manifest /tmp/manifest.json
+          echo "changed" > "$tmpdir/app.conf"
+          if python3 04-backup-integrity-check/backup_verify.py verify "$tmpdir" --manifest /tmp/manifest.json; then
+            echo "Tampering should have been detected" >&2
+            exit 1
+          fi
+
+      - name: Test Lab 06 collectors
+        run: |
+          python3 06-toolchain-inventory/check_tools.py
+          python3 -m unittest -v 06-toolchain-inventory/test_export_policy.py
+
+      - name: Test Lab 07 policy checker
+        run: |
+          python3 07-bsi-grundschutz-check/check_orp4.py 07-bsi-grundschutz-check/sample_policy_strong.json --lang en
+          set +e
+          python3 07-bsi-grundschutz-check/check_orp4.py 07-bsi-grundschutz-check/sample_policy_weak.json --lang de
+          weak_rc=$?
+          set -e
+          test "$weak_rc" -eq 1

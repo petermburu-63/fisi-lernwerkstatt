@@ -2,6 +2,9 @@ audit_report.md
 manifest.json
 draft_policy.json
 06-toolchain-inventory/export_policy
+*.pyc
+*.pyo
+*.zip
 *.log
 !03-ssh-log-analyzer/sample_auth.log
 __pycache__/
