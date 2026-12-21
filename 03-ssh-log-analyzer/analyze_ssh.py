@@ -24,17 +24,29 @@ def parse_log(log_path: Path):
             m_fail = FAILED_RE.search(line)
             if m_fail:
                 ip = m_fail.group("ip")
+                if not valid_ipv4(ip):
+                    continue
                 failed_by_ip[ip] += 1
                 users_by_ip[ip].add(m_fail.group("user"))
                 continue
 
             m_ok = ACCEPTED_RE.search(line)
             if m_ok:
+                ip = m_ok.group("ip")
+                if not valid_ipv4(ip):
+                    continue
                 accepted.append(
-                    (m_ok.group("ip"), m_ok.group("user"), m_ok.group("method"))
+                    (ip, m_ok.group("user"), m_ok.group("method"))
                 )
 
     return failed_by_ip, users_by_ip, accepted
+
+
+def valid_ipv4(address: str) -> bool:
+    parts = address.split(".")
+    return len(parts) == 4 and all(
+        part.isdigit() and 0 <= int(part) <= 255 for part in parts
+    )
 
 
 def main():
@@ -45,8 +57,10 @@ def main():
     )
     args = parser.parse_args()
 
-    if not args.logfile.exists():
+    if not args.logfile.is_file():
         raise SystemExit(f"Protokolldatei nicht gefunden: {args.logfile}")
+    if args.threshold < 1:
+        raise SystemExit("Der Schwellenwert muss mindestens 1 sein.")
 
     failed_by_ip, users_by_ip, accepted = parse_log(args.logfile)
 

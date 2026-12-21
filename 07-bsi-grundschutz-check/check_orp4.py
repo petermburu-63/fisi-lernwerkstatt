@@ -50,8 +50,20 @@ def main() -> int:
         print(f"FEHLER: Regeldatei nicht gefunden: {args.rules}", file=sys.stderr)
         return 2
 
-    policy = json.loads(args.policy.read_text(encoding="utf-8"))
-    rules_document = json.loads(args.rules.read_text(encoding="utf-8"))
+    try:
+        policy = json.loads(args.policy.read_text(encoding="utf-8"))
+        rules_document = json.loads(args.rules.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(f"FEHLER: Ungültiges JSON: {exc}", file=sys.stderr)
+        return 2
+    if not isinstance(policy, dict):
+        print("FEHLER: Die Richtliniendatei muss ein JSON-Objekt enthalten.", file=sys.stderr)
+        return 2
+    if not isinstance(rules_document, dict) or not isinstance(
+        rules_document.get("rules"), list
+    ):
+        print("FEHLER: Die Regeldatei enthält keine gültige 'rules'-Liste.", file=sys.stderr)
+        return 2
     label_field = "label_de" if args.lang == "de" else "label_en"
 
     counts = {"PASS": 0, "FAIL": 0, "REVIEW": 0}

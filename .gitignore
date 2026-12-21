@@ -5,6 +5,11 @@ draft_policy.json
 *.pyc
 *.pyo
 *.zip
+.env
+*.pem
+*.key
+*.o
+policy_export.json
 *.log
 !03-ssh-log-analyzer/sample_auth.log
 __pycache__/

@@ -27,6 +27,9 @@ done
   printf 'Erstellt: %s\n\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
   printf '## SSH\n\n'
+  if [[ $EUID -ne 0 ]]; then
+    printf '> Hinweis: Ohne Root-/sudo-Rechte können SSH-, Firewall- oder `/etc`-Werte unvollständig sein.\n\n'
+  fi
   if command -v sshd >/dev/null 2>&1; then
     printf '```\n'
     sshd -T 2>/dev/null | grep -E '^(permitrootlogin|passwordauthentication|kbdinteractiveauthentication|authenticationmethods|maxauthtries) ' || true
@@ -34,6 +37,8 @@ done
   else
     printf 'sshd ist nicht installiert oder nicht verfügbar.\n\n'
   fi
+
+  mkdir -p "$(dirname "$OUTPUT")"
 
   printf '## Firewall\n\n'
   if command -v ufw >/dev/null 2>&1; then
@@ -56,6 +61,17 @@ done
       stat -c "| %n | %a | %U:%G |" "$path"
     else
       printf '| %s | fehlt | - |\n' "$path"
+    fi
+  done
+  printf '\n'
+
+  printf '## Verfügbare Werkzeuge\n\n'
+  printf '| Werkzeug | Pfad |\n|---|---|\n'
+  for tool in bash gcc clang node python3 pwsh jq awk ss ufw sshd; do
+    if path=$(command -v "$tool" 2>/dev/null); then
+      printf '| %s | %s |\n' "$tool" "$path"
+    else
+      printf '| %s | nicht installiert |\n' "$tool"
     fi
   done
   printf '\n'

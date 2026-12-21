@@ -54,7 +54,7 @@ class ExportPolicyTests(unittest.TestCase):
 
     def test_reads_dropins_and_stops_at_match_block(self):
         dropins = self.workdir / "sshd_config.d"
-        dropins.mkdir()
+        dropins.mkdir(exist_ok=True)
         (self.workdir / "login.defs").write_text(
             "PASS_MAX_DAYS 99999\nPASS_MIN_LEN 12\n", encoding="utf-8"
         )
@@ -104,6 +104,47 @@ class ExportPolicyTests(unittest.TestCase):
         )
         self.assertFalse(result["_raw_sources"]["login_defs_found"])
         self.assertFalse(result["_raw_sources"]["sshd_config_found"])
+
+    def test_empty_dropin_directory_and_default_max_auth_tries(self):
+        empty_dir = self.workdir / "empty_sshd.d"
+        empty_dir.mkdir(exist_ok=True)
+        sshd_only = self.workdir / "sshd_minimal"
+        sshd_only.write_text(
+            "Include /etc/ssh/sshd_config.d/*.conf\n", encoding="utf-8"
+        )
+        result = self.run_both(
+            [
+                "--login-defs",
+                str(self.workdir / "missing-login.defs"),
+                "--sshd-config",
+                str(sshd_only),
+                "--sshd-dir",
+                str(empty_dir),
+            ]
+        )
+        self.assertEqual(result["max_failed_attempts"], 6)
+        self.assertIsNone(result["_raw_sources"]["MaxAuthTries_explicit"])
+
+    def test_negative_and_trailing_max_auth_tries_are_rejected(self):
+        dropins = self.workdir / "sshd_config.d"
+        dropins.mkdir(exist_ok=True)
+        sshd_config = self.workdir / "sshd_negative"
+        sshd_config.write_text(
+            "MaxAuthTries -2\nPasswordAuthentication no\n",
+            encoding="utf-8",
+        )
+        result = self.run_both(
+            [
+                "--login-defs",
+                str(self.workdir / "missing-login.defs"),
+                "--sshd-config",
+                str(sshd_config),
+                "--sshd-dir",
+                str(dropins),
+            ]
+        )
+        self.assertEqual(result["max_failed_attempts"], 6)
+        self.assertIsNone(result["_raw_sources"]["MaxAuthTries_explicit"])
 
 
 if __name__ == "__main__":
