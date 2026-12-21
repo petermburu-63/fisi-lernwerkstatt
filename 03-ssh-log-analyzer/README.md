@@ -1,6 +1,6 @@
 # 03-ssh-log-analyzer
 
-Schreibgeschütztes Python-3-Skript zur Auswertung von Linux-`auth.log`-Dateien. Es zählt fehlgeschlagene SSH-Anmeldungen je IPv4-Adresse, kennzeichnet mögliche Brute-Force-Quellen ab einem frei wählbaren Schwellenwert und unterscheidet erfolgreiche **Passwort-** von **Public-Key-Anmeldungen**.
+Schreibgeschütztes Python-3-Skript zur Auswertung von Linux-`auth.log`-Dateien. Es zählt fehlgeschlagene SSH-Anmeldungen je IP-Adresse (IPv4 und IPv6 inkl. Zonenkennungen), kennzeichnet mögliche Brute-Force-Quellen ab einem frei wählbaren Schwellenwert und unterscheidet erfolgreiche **Passwort-** von **Public-Key-Anmeldungen**.
 
 ## Ausführen
 

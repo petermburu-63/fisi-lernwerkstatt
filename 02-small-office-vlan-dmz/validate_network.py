@@ -2,7 +2,6 @@
 """Validiert die dokumentierten Labor-Netze auf Überlappungen und Grenzen."""
 
 import ipaddress
-from pathlib import Path
 
 NETWORKS = {
     "Verwaltung": "10.10.10.0/24",

@@ -52,6 +52,7 @@ parse_nonneg_long() {
 
 json_escape() {
   local value="$1"
+  local out="" i len ch code
   value="${value//\\/\\\\}"
   value="${value//\"/\\\"}"
   value="${value//$'\b'/\\b}"
@@ -59,6 +60,18 @@ json_escape() {
   value="${value//$'\n'/\\n}"
   value="${value//$'\r'/\\r}"
   value="${value//$'\t'/\\t}"
+  if [[ "$value" =~ [[:cntrl:]] ]]; then
+    len=${#value}
+    for ((i = 0; i < len; i++)); do
+      ch="${value:i:1}"
+      printf -v code '%d' "'$ch"
+      if ((code >= 0 && code < 32)); then
+        printf -v ch '\\u%04x' "$code"
+      fi
+      out+="$ch"
+    done
+    value="$out"
+  fi
   printf '"%s"' "$value"
 }
 
@@ -66,7 +79,7 @@ login_defs_found=false
 pass_min_len=""
 pass_max_days=""
 
-if [[ -r "$LOGIN_DEFS" ]]; then
+if [[ -r "$LOGIN_DEFS" && ! -d "$LOGIN_DEFS" ]]; then
   login_defs_found=true
   while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line%%#*}"
@@ -105,7 +118,7 @@ parse_sshd_stream() {
   local allow_include="$2"
   local line key value file_path
   local -a dropins=()
-  [[ -r "$file" ]] || return 0
+  [[ -r "$file" && ! -d "$file" ]] || return 0
   sshd_found=true
 
   while IFS= read -r line || [[ -n "$line" ]]; do

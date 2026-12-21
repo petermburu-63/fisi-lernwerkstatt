@@ -50,5 +50,20 @@ class BackupVerifyTests(unittest.TestCase):
         self.assertEqual(verify_manifest(self.target, self.manifest), 0)
 
 
+    def test_malformed_manifest_schema_returns_two(self):
+        (self.target / "a.txt").write_text("one", encoding="utf-8")
+        bad_payloads = [
+            "[]",
+            json.dumps({"algorithm": "sha256"}),
+            json.dumps({"algorithm": "sha256", "files": []}),
+            json.dumps({"algorithm": "sha256", "files": "oops"}),
+            json.dumps({"algorithm": "sha256", "files": {"a.txt": 123}}),
+        ]
+        for payload in bad_payloads:
+            with self.subTest(payload=payload):
+                self.manifest.write_text(payload, encoding="utf-8")
+                self.assertEqual(verify_manifest(self.target, self.manifest), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

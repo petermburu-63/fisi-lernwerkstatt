@@ -16,7 +16,9 @@ Dies ist eine Lernimplementierung und kein offizielles BSI-Prüfwerkzeug oder Ze
 Beispielausgabe:
 
 ```text
-[PASS  ] Mindestpasswortlänge >= 12 Zeichen
-[FAIL  ] Kein pauschaler zeitgesteuerter Passwortwechsel
-Gesamt: PASS=1  FAIL=7  REVIEW=0
+# sample_policy_weak.json
+[FAIL  ] Mindestpasswortlänge >= 12 Zeichen (actual=8, expected=12)
+[FAIL  ] Kein pauschaler zeitgesteuerter Passwortwechsel (actual=90, expected=0)
+Gesamt: PASS=0  FAIL=8 REVIEW=0
+ERGEBNIS: NICHT BESTANDEN
 ```

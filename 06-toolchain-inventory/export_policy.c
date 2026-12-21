@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 typedef struct {
@@ -162,7 +163,7 @@ static int add_dropin(char ***files, size_t *count, size_t *capacity,
 }
 
 static int parse_sshd_file(const char *path, const char *dropin_dir,
-                           ConfigState *state);
+                           int skip_non_regular, ConfigState *state);
 
 static int parse_dropin_dir(const char *dir_path, ConfigState *state) {
     DIR *dir = opendir(dir_path);
@@ -196,7 +197,7 @@ static int parse_dropin_dir(const char *dir_path, ConfigState *state) {
     }
     int ok = 1;
     for (size_t i = 0; i < count; i++) {
-        if (!parse_sshd_file(files[i], NULL, state)) {
+        if (!parse_sshd_file(files[i], NULL, 1, state)) {
             ok = 0;
         }
         free(files[i]);
@@ -214,6 +215,11 @@ static int parse_dropin_dir(const char *dir_path, ConfigState *state) {
 static int parse_login_defs(const char *path, ConfigState *state) {
     FILE *file = fopen(path, "r");
     if (!file) {
+        return 1;
+    }
+    struct stat info;
+    if (fstat(fileno(file), &info) == 0 && S_ISDIR(info.st_mode)) {
+        fclose(file);
         return 1;
     }
     state->has_login_defs_file = 1;
@@ -263,9 +269,15 @@ static int parse_login_defs(const char *path, ConfigState *state) {
 }
 
 static int parse_sshd_file(const char *path, const char *dropin_dir,
-                           ConfigState *state) {
+                           int skip_non_regular, ConfigState *state) {
     FILE *file = fopen(path, "r");
     if (!file) {
+        return 1;
+    }
+    struct stat info;
+    if (fstat(fileno(file), &info) != 0 ||
+        (skip_non_regular ? !S_ISREG(info.st_mode) : S_ISDIR(info.st_mode))) {
+        fclose(file);
         return 1;
     }
     state->has_sshd_file = 1;
@@ -391,7 +403,7 @@ int main(int argc, char **argv) {
 
     ConfigState state = {0};
     int ok = parse_login_defs(login_defs_path, &state);
-    ok = parse_sshd_file(sshd_config_path, sshd_dir_path, &state) && ok;
+    ok = parse_sshd_file(sshd_config_path, sshd_dir_path, 0, &state) && ok;
     if (!ok) {
         fprintf(stderr, "FEHLER: Speicher- oder Lesefehler beim Einlesen.\n");
         free_state(&state);

@@ -5,9 +5,8 @@
 Vor einem Push bitte ausführen:
 
 ```bash
-bash -n 01-linux-hardening-audit/audit.sh
-bash -n 06-toolchain-inventory/export_policy.sh
-python3 -m unittest discover -v
+make syntax
+make test
 ```
 
 Keine echten Zugangsdaten, privaten Heimnetz-Adressbereiche oder persönlichen Logdateien einchecken.

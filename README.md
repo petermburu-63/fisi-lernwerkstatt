@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/petermburu-63/fisi-lernwerkstatt/actions/workflows/ci.yml/badge.svg)](https://github.com/petermburu-63/fisi-lernwerkstatt/actions/workflows/ci.yml)
 
-Praktische Laborprojekte zur IT-Systemadministration, Netzwerktechnik und defensiven IT-Sicherheit. Sie entstanden im Rahmen meines TVET/CDACC-Programms in IT und Cybersecurity (Level 5) in Kenia als Vorbereitung auf eine **Ausbildung zum Fachinformatiker für Systemintegration (FiSi) ab 2027** in Deutschland.
+Praktische Laborprojekte zur IT-Systemadministration, Netzwerktechnik und defensiven IT-Sicherheit. Sie entstanden im Rahmen meines TVET/CDACC-Programms in IT und Cybersecurity (Level 5) in Kenia als Vorbereitung auf eine **Ausbildung zum Fachinformatiker für Systemintegration (FiSi) ab 2028** in Deutschland.
 
 ## Projekte
 | # | Ordner | Schwerpunkt | Technologie |
@@ -24,7 +24,6 @@ Interview- und Fachbegriffe: [`NOTES.md`](NOTES.md)
 - Ubuntu oder WSL mit Bash
 - Python 3.12 oder neuer
 - GCC und GNU Coreutils für Lab 06
-- PowerShell nur für die Windows-/Active-Directory-Erweiterung
 
 Die Skripte werden ohne Drittanbieter-Pakete ausgeführt. Optional können Shellcheck und Ruff für lokale Codeprüfungen installiert werden.
 
@@ -32,7 +31,7 @@ Die Skripte werden ohne Drittanbieter-Pakete ausgeführt. Optional können Shell
 
 ## Kurzbeschreibung (Deutsch)
 
-Praktische Laborprojekte aus den Bereichen **Linux-Systemadministration, Netzwerksegmentierung und IT-Sicherheit**, erstellt während meiner IT-/Cybersecurity-Ausbildung (Level 5) in Kenia zur Vorbereitung auf eine **Ausbildung als Fachinformatiker für Systemintegration (FiSi) ab 2027** in Deutschland.
+Praktische Laborprojekte aus den Bereichen **Linux-Systemadministration, Netzwerksegmentierung und IT-Sicherheit**, erstellt während meiner IT-/Cybersecurity-Ausbildung (Level 5) in Kenia zur Vorbereitung auf eine **Ausbildung als Fachinformatiker für Systemintegration (FiSi) ab 2028** in Deutschland.
 
 Alle Projekte nutzen überwiegend Bordmittel (Bash, C-Standardbibliothek und Python-Standardbibliothek), arbeiten **defensiv und lesend** (ohne Systeme zu verändern) und sind auf Deutsch dokumentiert. Lab 07 bietet zusätzlich englische Ausgabebezeichnungen. Die wichtigsten Fachbegriffe und Gesprächsnotizen befinden sich in [`NOTES.md`](NOTES.md).
 

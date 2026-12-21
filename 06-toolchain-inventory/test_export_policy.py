@@ -301,5 +301,64 @@ class ExportPolicyTests(unittest.TestCase):
         )
 
 
+    def test_skips_directory_named_conf_and_directory_targets(self):
+        dropins = self.workdir / "sshd-dir-named-conf.d"
+        (dropins / "10-sub.conf").mkdir(parents=True, exist_ok=True)
+        (dropins / "20-ok.conf").write_text("MaxAuthTries 3\n", encoding="utf-8")
+        sshd_config = self.workdir / "sshd-with-dir-dropin"
+        sshd_config.write_text(
+            "Include /etc/ssh/sshd_config.d/*.conf\n", encoding="utf-8"
+        )
+        result = self.run_both(
+            [
+                "--login-defs",
+                str(self.workdir / "missing-login.defs"),
+                "--sshd-config",
+                str(sshd_config),
+                "--sshd-dir",
+                str(dropins),
+            ]
+        )
+        self.assertEqual(result["max_failed_attempts"], 3)
+        self.assertEqual(result["_raw_sources"]["MaxAuthTries_explicit"], 3)
+
+        dir_as_file = self.workdir / "dir-as-config"
+        dir_as_file.mkdir(exist_ok=True)
+        res_dir = self.run_both(
+            [
+                "--login-defs",
+                str(dir_as_file),
+                "--sshd-config",
+                str(dir_as_file),
+                "--sshd-dir",
+                str(dropins),
+            ]
+        )
+        self.assertFalse(res_dir["_raw_sources"]["login_defs_found"])
+        self.assertFalse(res_dir["_raw_sources"]["sshd_config_found"])
+
+    def test_escapes_all_ascii_control_characters_and_keeps_del(self):
+        ctrl_sample = "".join(
+            chr(code) for code in range(1, 0x20) if code not in (0x0A, 0x0D)
+        )
+        # Note: trailing whitespace chars like 0x09/0x0b/0x0c get trimmed unless wrapped
+        value = f"pub|{ctrl_sample}|\x7f|ä|key"
+        sshd_config = self.workdir / "sshd-ctrl"
+        sshd_config.write_text(
+            f"AuthenticationMethods {value}\n", encoding="utf-8"
+        )
+        result = self.run_both(
+            [
+                "--login-defs",
+                str(self.workdir / "missing-login.defs"),
+                "--sshd-config",
+                str(sshd_config),
+                "--sshd-dir",
+                str(self.workdir / "missing-sshd_config.d"),
+            ]
+        )
+        self.assertEqual(result["_raw_sources"]["AuthenticationMethods"], value)
+
+
 if __name__ == "__main__":
     unittest.main()

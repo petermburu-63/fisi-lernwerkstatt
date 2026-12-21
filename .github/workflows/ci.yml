@@ -29,20 +29,36 @@ jobs:
           bash -n 01-linux-hardening-audit/audit.sh
           bash -n 06-toolchain-inventory/export_policy.sh
 
-      - name: Python-Dateien kompilieren
+      - name: Python-Dateien prüfen und kompilieren
         run: |
           python3 -m pip install --disable-pip-version-check ruff
-          ruff check 03-ssh-log-analyzer 04-backup-integrity-check 05-service-health-monitor 06-toolchain-inventory 07-bsi-grundschutz-check
+          ruff check \
+            01-linux-hardening-audit \
+            02-small-office-vlan-dmz \
+            03-ssh-log-analyzer \
+            04-backup-integrity-check \
+            05-service-health-monitor \
+            06-toolchain-inventory \
+            07-bsi-grundschutz-check
           python3 -m py_compile \
+            01-linux-hardening-audit/test_audit.py \
+            02-small-office-vlan-dmz/validate_network.py \
             03-ssh-log-analyzer/analyze_ssh.py \
+            03-ssh-log-analyzer/test_analyze_ssh.py \
             04-backup-integrity-check/backup_verify.py \
+            04-backup-integrity-check/test_backup_verify.py \
             05-service-health-monitor/health_check.py \
+            05-service-health-monitor/test_health_check.py \
             06-toolchain-inventory/check_tools.py \
             06-toolchain-inventory/test_export_policy.py \
-            07-bsi-grundschutz-check/check_orp4.py
+            07-bsi-grundschutz-check/check_orp4.py \
+            07-bsi-grundschutz-check/test_check_orp4.py
 
       - name: Lab 01 ausführen
         run: bash 01-linux-hardening-audit/audit.sh --out /tmp/audit_report.md
+
+      - name: Lab 02 prüfen
+        run: python3 02-small-office-vlan-dmz/validate_network.py
 
       - name: Lab 03 ausführen
         run: python3 03-ssh-log-analyzer/analyze_ssh.py 03-ssh-log-analyzer/sample_auth.log --threshold 5
@@ -65,11 +81,13 @@ jobs:
 
       - name: Lab 06 prüfen
         run: |
+          gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -o /tmp/export_policy 06-toolchain-inventory/export_policy.c
           python3 06-toolchain-inventory/check_tools.py
           python3 -m unittest -v 06-toolchain-inventory/test_export_policy.py
 
       - name: Unit-Tests der Labor-Skripte
         run: |
+          python3 -m unittest discover -v -s 01-linux-hardening-audit -p 'test_*.py'
           python3 -m unittest discover -v -s 03-ssh-log-analyzer -p 'test_*.py'
           python3 -m unittest discover -v -s 04-backup-integrity-check -p 'test_*.py'
           python3 -m unittest discover -v -s 05-service-health-monitor -p 'test_*.py'

@@ -3,10 +3,21 @@
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
 DEFAULT_RULES = Path(__file__).resolve().parent / "rules_orp4.json"
+
+
+def _matches_numeric_type(actual: object, expected: object) -> bool:
+    if isinstance(actual, bool) or not isinstance(actual, (int, float)):
+        return False
+    if isinstance(actual, float) and not math.isfinite(actual):
+        return False
+    if type(expected) is int:
+        return type(actual) is int
+    return True
 
 
 def evaluate_rule(rule: dict, policy: dict) -> tuple[str, object]:
@@ -22,12 +33,15 @@ def evaluate_rule(rule: dict, policy: dict) -> tuple[str, object]:
         passed = type(actual) is type(expected) and actual == expected
         return ("PASS" if passed else "FAIL"), actual
     if operation == ">=":
-        if isinstance(actual, bool) or not isinstance(actual, (int, float)):
+        if not _matches_numeric_type(actual, expected):
             return "FAIL", actual
         return ("PASS" if actual >= expected else "FAIL"), actual
     if operation == "between":
         low, high = expected
-        if isinstance(actual, bool) or not isinstance(actual, (int, float)):
+        if not (
+            _matches_numeric_type(actual, low)
+            and _matches_numeric_type(actual, high)
+        ):
             return "FAIL", actual
         return ("PASS" if low <= actual <= high else "FAIL"), actual
     return "REVIEW", actual
@@ -35,7 +49,10 @@ def evaluate_rule(rule: dict, policy: dict) -> tuple[str, object]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="JSON-Richtlinie gegen eigene Lernregeln zum BSI-Grundschutz++ prüfen."
+        description=(
+            "JSON-Richtlinie gegen eigene Lernregeln zum "
+            "BSI-Grundschutz++ prüfen."
+        )
     )
     parser.add_argument("policy", type=Path)
     parser.add_argument("--rules", type=Path, default=DEFAULT_RULES)
@@ -44,7 +61,10 @@ def main() -> int:
     args = parser.parse_args()
 
     if not args.policy.is_file():
-        print(f"FEHLER: Richtliniendatei nicht gefunden: {args.policy}", file=sys.stderr)
+        print(
+            f"FEHLER: Richtliniendatei nicht gefunden: {args.policy}",
+            file=sys.stderr,
+        )
         return 2
     if not args.rules.is_file():
         print(f"FEHLER: Regeldatei nicht gefunden: {args.rules}", file=sys.stderr)
@@ -57,12 +77,18 @@ def main() -> int:
         print(f"FEHLER: Ungültiges JSON: {exc}", file=sys.stderr)
         return 2
     if not isinstance(policy, dict):
-        print("FEHLER: Die Richtliniendatei muss ein JSON-Objekt enthalten.", file=sys.stderr)
+        print(
+            "FEHLER: Die Richtliniendatei muss ein JSON-Objekt enthalten.",
+            file=sys.stderr,
+        )
         return 2
     if not isinstance(rules_document, dict) or not isinstance(
         rules_document.get("rules"), list
     ):
-        print("FEHLER: Die Regeldatei enthält keine gültige 'rules'-Liste.", file=sys.stderr)
+        print(
+            "FEHLER: Die Regeldatei enthält keine gültige 'rules'-Liste.",
+            file=sys.stderr,
+        )
         return 2
     label_field = "label_de" if args.lang == "de" else "label_en"
 
@@ -96,10 +122,11 @@ def main() -> int:
             )
         )
     else:
+        env = policy.get("environment", "unknown")
         heading = (
-            f"=== BSI-Grundschutz++-Lernprüfung ({policy.get('environment', 'unknown')}) ==="
+            f"=== BSI-Grundschutz++-Lernprüfung ({env}) ==="
             if args.lang == "de"
-            else f"=== BSI Grundschutz++ learning check ({policy.get('environment', 'unknown')}) ==="
+            else f"=== BSI Grundschutz++ learning check ({env}) ==="
         )
         print(heading)
         for result in results:
@@ -107,9 +134,10 @@ def main() -> int:
                 f"[{result['status']:<6}] {result['label']} "
                 f"(actual={result['actual']!r}, expected={result['expected']!r})"
             )
+        total_label = "Gesamt" if args.lang == "de" else "Total"
         print(
-            f"\nGesamt: PASS={counts['PASS']}  FAIL={counts['FAIL']} "
-            f"REVIEW={counts['REVIEW']}"
+            f"\n{total_label}: PASS={counts['PASS']}  "
+            f"FAIL={counts['FAIL']} REVIEW={counts['REVIEW']}"
         )
         if passed_all:
             print("ERGEBNIS: BESTANDEN" if args.lang == "de" else "RESULT: PASS")

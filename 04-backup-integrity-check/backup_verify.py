@@ -70,6 +70,13 @@ def verify_manifest(target: Path, manifest_path: Path) -> int:
             file=sys.stderr,
         )
         return 2
+    if not isinstance(manifest, dict):
+        print(
+            f"FEHLER: Prüfbestand muss ein JSON-Objekt enthalten: "
+            f"{manifest_path}",
+            file=sys.stderr,
+        )
+        return 2
     if manifest.get("algorithm") != "sha256":
         print(
             f"FEHLER: Nicht unterstützter Prüfalgorithmus in "
@@ -77,7 +84,17 @@ def verify_manifest(target: Path, manifest_path: Path) -> int:
             file=sys.stderr,
         )
         return 2
-    expected = manifest.get("files", {})
+    expected = manifest.get("files")
+    if not isinstance(expected, dict) or not all(
+        isinstance(key, str) and isinstance(val, str)
+        for key, val in expected.items()
+    ):
+        print(
+            f"FEHLER: Ungültiges 'files'-Schema im Prüfbestand: "
+            f"{manifest_path}",
+            file=sys.stderr,
+        )
+        return 2
     actual = collect_hashes(target, manifest_path)
 
     modified = sorted(
@@ -118,7 +135,9 @@ def main() -> int:
     create.add_argument("directory", type=Path)
     create.add_argument("--manifest", type=Path, default=Path("manifest.json"))
 
-    verify = subcommands.add_parser("verify", help="Gegen einen Prüfbestand verifizieren")
+    verify = subcommands.add_parser(
+        "verify", help="Gegen einen Prüfbestand verifizieren"
+    )
     verify.add_argument("directory", type=Path)
     verify.add_argument("--manifest", type=Path, default=Path("manifest.json"))
 
