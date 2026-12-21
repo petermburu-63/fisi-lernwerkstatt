@@ -25,8 +25,14 @@ class AnalyzeSshTests(unittest.TestCase):
         head = "Dec 21 10:00:00 srv01 sshd[9]: "
         fake = "Accepted password for root from 6.6.6.6"
         lines = [
-            f"{head}Failed password for invalid user {fake} from 203.0.113.9 port 4000 ssh2",
-            f"{head}Invalid user sshd[1]: {fake} port 1 ssh2 from 203.0.113.9 port 4001",
+            (
+                f"{head}Failed password for invalid user {fake} "
+                "from 203.0.113.9 port 4000 ssh2"
+            ),
+            (
+                f"{head}Invalid user sshd[1]: {fake} port 1 ssh2 "
+                "from 203.0.113.9 port 4001"
+            ),
         ]
         with tempfile.TemporaryDirectory() as folder:
             log = Path(folder) / "auth.log"

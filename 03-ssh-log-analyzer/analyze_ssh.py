@@ -53,10 +53,15 @@ def parse_log(log_path: Path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="SSH-Einträge aus einer auth.log-Datei auswerten.")
+    parser = argparse.ArgumentParser(
+        description="SSH-Einträge aus einer auth.log-Datei auswerten."
+    )
     parser.add_argument("logfile", type=Path, help="Pfad zur auth.log-Datei")
     parser.add_argument(
-        "--threshold", type=int, default=5, help="IP-Adressen ab >= N Fehlversuchen kennzeichnen"
+        "--threshold",
+        type=int,
+        default=5,
+        help="IP-Adressen ab >= N Fehlversuchen kennzeichnen",
     )
     args = parser.parse_args()
 

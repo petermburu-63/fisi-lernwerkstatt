@@ -38,7 +38,9 @@ def check_tcp(host: str, port: int, timeout: float = 3.0):
 def check_http(url: str, timeout: float = 5.0):
     start = time.perf_counter()
     try:
-        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "lab-health-check/1.0"})
+        req = urllib.request.Request(
+            url, method="HEAD", headers={"User-Agent": "lab-health-check/1.0"}
+        )
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             ms = (time.perf_counter() - start) * 1000
             return 200 <= resp.status < 400, f"HTTP {resp.status} ({ms:.0f} ms)"

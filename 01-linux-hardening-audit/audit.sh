@@ -22,6 +22,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+mkdir -p "$(dirname "$OUTPUT")"
+
 {
   printf '# Prüfung der Linux-Systemhärtung\n\n'
   printf 'Erstellt: %s\n\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
@@ -38,7 +40,6 @@ done
     printf 'sshd ist nicht installiert oder nicht verfügbar.\n\n'
   fi
 
-  mkdir -p "$(dirname "$OUTPUT")"
 
   printf '## Firewall\n\n'
   if command -v ufw >/dev/null 2>&1; then
