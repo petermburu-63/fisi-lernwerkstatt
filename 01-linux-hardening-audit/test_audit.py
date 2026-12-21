@@ -15,6 +15,7 @@ class AuditScriptTests(unittest.TestCase):
             out_file = Path(tempdir) / "nested" / "reports" / "audit_report.md"
             result = subprocess.run(
                 ["bash", str(SCRIPT), "--out", str(out_file)],
+                check=False,
                 capture_output=True,
                 text=True,
             )
@@ -26,11 +27,17 @@ class AuditScriptTests(unittest.TestCase):
 
     def test_help_and_unknown_option(self):
         ok = subprocess.run(
-            ["bash", str(SCRIPT), "--help"], capture_output=True, text=True
+            ["bash", str(SCRIPT), "--help"],
+            check=False,
+            capture_output=True,
+            text=True,
         )
         self.assertEqual(ok.returncode, 0)
         bad = subprocess.run(
-            ["bash", str(SCRIPT), "--unknown"], capture_output=True, text=True
+            ["bash", str(SCRIPT), "--unknown"],
+            check=False,
+            capture_output=True,
+            text=True,
         )
         self.assertEqual(bad.returncode, 2)
 

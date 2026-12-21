@@ -14,26 +14,39 @@ Praktische Laborprojekte zur IT-Systemadministration, Netzwerktechnik und defens
 | 05 | [`05-service-health-monitor`](05-service-health-monitor/) | Verfügbarkeitsprüfung für DNS, TCP und HTTP/HTTPS | Python 3 |
 | 06 | [`06-toolchain-inventory`](06-toolchain-inventory/) | Prüfung verfügbarer Werkzeuge und lesende Erfassung von Passwort-/SSH-Richtlinien | Python 3, C, Bash |
 | 07 | [`07-bsi-grundschutz-check`](07-bsi-grundschutz-check/) | Lern-Prüfer mit eigenen Regeln in Anlehnung an den BSI-Grundschutz++ | Python 3, JSON |
+| 08 | [`08-posix-perm-auditor`](08-posix-perm-auditor/) | TOCTOU-fester `openat()`/`fstatat()`-Prüfer für SUID/SGID, `o+w` und verwaiste UID/GID | C11 (POSIX) |
+| 09 | [`09-go-health-probe`](09-go-health-probe/) | Parallele DNS-/TCP-/HTTP(S)-Prüfung mit Worker-Pool und TLS-Ablaufwarnung | Go 1.22 (stdlib) |
+| 10 | [`10-audit-history-sqlite`](10-audit-history-sqlite/) | Verlaufsspeicher für Labs 03, 04 und 07 mit CTE-Drift- und `LAG()`-Regressionsabfragen | Python 3, SQLite, SQL |
+| 11 | [`11-windows-baseline-ps`](11-windows-baseline-ps/) | Lesende Windows-/Active-Directory-Basisprüfung (kompatibel mit Lab 07) | PowerShell 5.1/7+ |
 
 Interview- und Fachbegriffe: [`NOTES.md`](NOTES.md)
 
 > Alle Skripte sind **defensiv und lesend** oder werden ausschließlich mit lokalen Labor- oder Testdaten geprüft.
 
+## Zusammenspiel der Labs
+
+- **Linux-Richtlinien-Pipeline:** `Lab 06` (`export_policy`) → `Lab 07` (`check_orp4.py --json`) → `Lab 10` (`history_store.py`)
+- **Windows-/AD-Pipeline:** `Lab 11` (`Get-SecurityBaseline.ps1`) → `Lab 07` (`check_orp4.py --json`) → `Lab 10`
+- **Betriebs- und Drift-Monitoring:** `Lab 03` / `Lab 04` → `Lab 10` (`drift`, `top-ssh`)
+- Direkt lokal ausprobieren: `make syntax && make test && make demo`
+
 ## Voraussetzungen
 
 - Ubuntu oder WSL mit Bash
-- Python 3.12 oder neuer
-- GCC und GNU Coreutils für Lab 06
+- Python 3.10+ (CI testet mit Python 3.12) und SQLite >= 3.37 (für `STRICT`-Tabellen in Lab 10)
+- GCC und GNU Make für Labs 06 und 08
+- Go 1.22+ für Lab 09 (statisches Cross-Compile möglich)
+- PowerShell 5.1/7+ für Lab 11 (optional RSAT-ActiveDirectory auf Domänencontrollern/Admin-Clients)
 
-Die Skripte werden ohne Drittanbieter-Pakete ausgeführt. Optional können Shellcheck und Ruff für lokale Codeprüfungen installiert werden.
+Alle Labs kommen **ohne Drittanbieter-Laufzeitpakete** aus. Optional können Shellcheck, Ruff, PSScriptAnalyzer und Pester für lokale Codeprüfungen installiert werden.
 
 ---
 
 ## Kurzbeschreibung (Deutsch)
 
-Praktische Laborprojekte aus den Bereichen **Linux-Systemadministration, Netzwerksegmentierung und IT-Sicherheit**, erstellt während meiner IT-/Cybersecurity-Ausbildung (Level 5) in Kenia zur Vorbereitung auf eine **Ausbildung als Fachinformatiker für Systemintegration (FiSi) ab 2028** in Deutschland.
+Praktische Laborprojekte aus den Bereichen **Linux- und Windows-Systemadministration, Netzwerksegmentierung, SQL-Verlaufsanalyse und IT-Sicherheit**, erstellt während meiner IT-/Cybersecurity-Ausbildung (Level 5) in Kenia zur Vorbereitung auf eine **Ausbildung als Fachinformatiker für Systemintegration (FiSi) ab 2028** in Deutschland.
 
-Alle Projekte nutzen überwiegend Bordmittel (Bash, C-Standardbibliothek und Python-Standardbibliothek), arbeiten **defensiv und lesend** (ohne Systeme zu verändern) und sind auf Deutsch dokumentiert. Lab 07 bietet zusätzlich englische Ausgabebezeichnungen. Die wichtigsten Fachbegriffe und Gesprächsnotizen befinden sich in [`NOTES.md`](NOTES.md).
+Alle Projekte nutzen Bordmittel (Bash, C11, Go-, Python- und SQLite-Standardbibliotheken sowie PowerShell), arbeiten **defensiv und lesend** und sind auf Deutsch dokumentiert.
 
 ## Lizenz
 

@@ -9,4 +9,11 @@ make syntax
 make test
 ```
 
-Keine echten Zugangsdaten, privaten Heimnetz-Adressbereiche oder persönlichen Logdateien einchecken.
+Optional für Go (Lab 09) und PowerShell (Lab 11):
+
+```bash
+(cd 09-go-health-probe && go vet ./... && go test -race ./...)
+pwsh -NoProfile -Command "Invoke-Pester -Path 11-windows-baseline-ps/Get-SecurityBaseline.Tests.ps1"
+```
+
+Keine echten Zugangsdaten, lokalen SQLite-Datenbanken (`*.db`), privaten Heimnetz-Adressbereiche oder persönlichen Logdateien einchecken.

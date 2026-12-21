@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Leichter DNS-, TCP-Port- und HTTP-/HTTPS-Prüfer (nur Standardbibliothek)."""
 
+import argparse
 import socket
 import time
 import urllib.error
 import urllib.request
-import argparse
 
 # Ziele für das eigene Labor oder öffentlich zugelassene Dienste eintragen
 TCP_TARGETS = [
@@ -53,13 +53,11 @@ def check_http(url: str, timeout: float = 5.0):
                 with urllib.request.urlopen(req, timeout=timeout) as resp:
                     ms = (time.perf_counter() - start) * 1000
                     return 200 <= resp.status < 400, f"HTTP {resp.status} ({ms:.0f} ms)"
-            except Exception as fallback_exc:
+            except (urllib.error.URLError, ValueError, OSError) as fallback_exc:
                 return False, str(fallback_exc)
         ms = (time.perf_counter() - start) * 1000
         return False, f"HTTP {exc.code} ({ms:.0f} ms)"
     except (urllib.error.URLError, ValueError) as exc:
-        return False, str(exc)
-    except Exception as exc:
         return False, str(exc)
 
 
