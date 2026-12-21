@@ -1,4 +1,4 @@
-name: CI Checks
+name: Automatische Prüfungen
 
 on:
   push:
@@ -13,20 +13,20 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Repository herunterladen
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Python vorbereiten
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Check Bash syntax
+      - name: Bash-Syntax prüfen
         run: |
           bash -n 01-linux-hardening-audit/audit.sh
           bash -n 06-toolchain-inventory/export_policy.sh
 
-      - name: Compile Python files
+      - name: Python-Dateien kompilieren
         run: |
           python3 -m py_compile \
             03-ssh-log-analyzer/analyze_ssh.py \
@@ -36,13 +36,13 @@ jobs:
             06-toolchain-inventory/test_export_policy.py \
             07-bsi-grundschutz-check/check_orp4.py
 
-      - name: Run Lab 01 audit
+      - name: Lab 01 ausführen
         run: bash 01-linux-hardening-audit/audit.sh --out /tmp/audit_report.md
 
-      - name: Run Lab 03 analyzer
+      - name: Lab 03 ausführen
         run: python3 03-ssh-log-analyzer/analyze_ssh.py 03-ssh-log-analyzer/sample_auth.log --threshold 5
 
-      - name: Test Lab 04 integrity checker
+      - name: Lab 04 prüfen
         run: |
           tmpdir=$(mktemp -d)
           echo "original" > "$tmpdir/app.conf"
@@ -54,12 +54,12 @@ jobs:
             exit 1
           fi
 
-      - name: Test Lab 06 collectors
+      - name: Lab 06 prüfen
         run: |
           python3 06-toolchain-inventory/check_tools.py
           python3 -m unittest -v 06-toolchain-inventory/test_export_policy.py
 
-      - name: Test Lab 07 policy checker
+      - name: Lab 07 prüfen
         run: |
           python3 07-bsi-grundschutz-check/check_orp4.py 07-bsi-grundschutz-check/sample_policy_strong.json --lang en
           set +e

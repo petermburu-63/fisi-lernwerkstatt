@@ -1,8 +1,8 @@
 # 02-small-office-vlan-dmz
 
-Small-office network design with management, staff, guest, and DMZ segments. The design applies least privilege and an explicit default-deny rule set.
+Netzwerkentwurf für ein kleines Büro mit Segmenten für Verwaltung, Mitarbeiter, Gäste und DMZ. Der Entwurf setzt das Prinzip der geringsten Rechte sowie eine eindeutige Default-Deny-Regelstruktur um.
 
-## Contents
+## Inhalte
 
 - [`docs/subnet-plan.md`](docs/subnet-plan.md)
 - [`docs/firewall-rules.md`](docs/firewall-rules.md)

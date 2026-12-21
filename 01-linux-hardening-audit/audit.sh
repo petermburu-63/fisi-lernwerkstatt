@@ -7,24 +7,24 @@ OUTPUT="audit_report.md"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --out)
-      [[ $# -ge 2 ]] || { echo "Missing path for --out" >&2; exit 2; }
+      [[ $# -ge 2 ]] || { echo "Fehlender Pfad für --out" >&2; exit 2; }
       OUTPUT="$2"
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 [--out PATH]" >&2
+      echo "Aufruf: $0 [--out PFAD]" >&2
       exit 0
       ;;
     *)
-      echo "Unknown option: $1" >&2
+      echo "Unbekannte Option: $1" >&2
       exit 2
       ;;
   esac
 done
 
 {
-  printf '# Linux Hardening Audit\n\n'
-  printf 'Generated: %s\n\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+  printf '# Prüfung der Linux-Systemhärtung\n\n'
+  printf 'Erstellt: %s\n\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
   printf '## SSH\n\n'
   if command -v sshd >/dev/null 2>&1; then
@@ -32,7 +32,7 @@ done
     sshd -T 2>/dev/null | grep -E '^(permitrootlogin|passwordauthentication|kbdinteractiveauthentication|authenticationmethods|maxauthtries) ' || true
     printf '```\n\n'
   else
-    printf 'SSHD not installed or unavailable.\n\n'
+    printf 'sshd ist nicht installiert oder nicht verfügbar.\n\n'
   fi
 
   printf '## Firewall\n\n'
@@ -41,42 +41,42 @@ done
     ufw status verbose 2>/dev/null || true
     printf '```\n\n'
   else
-    printf 'UFW not installed or unavailable.\n\n'
+    printf 'UFW ist nicht installiert oder nicht verfügbar.\n\n'
   fi
 
-  printf '## Accounts with UID 0\n\n'
+  printf '## Konten mit UID 0\n\n'
   printf '```\n'
   awk -F: '$3 == 0 { print $1 ":" $3 ":" $7 }' /etc/passwd 2>/dev/null || true
   printf '```\n\n'
 
-  printf '## Important /etc paths\n\n'
-  printf '| Path | Mode | Owner |\n|---|---|---|\n'
+  printf '## Wichtige Pfade unter /etc\n\n'
+  printf '| Pfad | Modus | Eigentümer |\n|---|---|---|\n'
   for path in /etc/passwd /etc/group /etc/shadow /etc/ssh/sshd_config; do
     if [[ -e "$path" ]]; then
       stat -c "| %n | %a | %U:%G |" "$path"
     else
-      printf '| %s | missing | - |\n' "$path"
+      printf '| %s | fehlt | - |\n' "$path"
     fi
   done
   printf '\n'
 
-  printf '## Listening TCP ports\n\n'
+  printf '## Abhörende TCP-Ports\n\n'
   printf '```\n'
   if command -v ss >/dev/null 2>&1; then
     ss -ltn 2>/dev/null || true
   else
-    printf 'ss is unavailable.\n'
+    printf 'ss ist nicht verfügbar.\n'
   fi
   printf '```\n\n'
 
-  printf '## Listening UDP ports\n\n'
+  printf '## Abhörende UDP-Ports\n\n'
   printf '```\n'
   if command -v ss >/dev/null 2>&1; then
     ss -lun 2>/dev/null || true
   else
-    printf 'ss is unavailable.\n'
+    printf 'ss ist nicht verfügbar.\n'
   fi
   printf '```\n'
 } > "$OUTPUT"
 
-printf 'Audit written to %s\n' "$OUTPUT"
+printf 'Prüfbericht wurde geschrieben nach %s\n' "$OUTPUT"

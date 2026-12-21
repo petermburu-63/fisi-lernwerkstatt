@@ -1,15 +1,15 @@
 # 04-backup-integrity-check
 
-Python 3 tool that creates a SHA-256 baseline manifest for a directory and later detects modified, missing, or added files.
+Python-3-Werkzeug zur Erstellung eines SHA-256-Ausgangsbestands für ein Verzeichnis. Es erkennt anschließend veränderte, fehlende oder neu hinzugekommene Dateien.
 
-## Run
+## Ausführen
 
 ```bash
 python3 backup_verify.py create ./backup --manifest manifest.json
 python3 backup_verify.py verify ./backup --manifest manifest.json
 ```
 
-Verification exits with `0` when the tree matches and `1` when drift is detected.
+Die Prüfung endet mit `0`, wenn der Bestand unverändert ist, und mit `1`, wenn Abweichungen festgestellt werden.
 
 ## Kurzbeschreibung (Deutsch)
 

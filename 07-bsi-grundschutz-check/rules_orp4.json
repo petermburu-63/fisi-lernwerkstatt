@@ -1,5 +1,5 @@
 {
-  "standard": "BSI IT-Grundschutz ORP.4 modeled baseline",
+  "standard": "BSI-IT-Grundschutz ORP.4 - modellierte Ausgangsbasis",
   "rules": [
     {
       "key": "min_password_length",

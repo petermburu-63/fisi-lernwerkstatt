@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Read-only Ubuntu/WSL configuration collector for Lab 06.
-# Uses Bash and standard system utilities; no Python, pip, or jq required.
+# Schreibgeschützter Ubuntu-/WSL-Konfigurationssammler für Lab 06.
+# Verwendet Bash und Standard-Systemwerkzeuge; Python, pip und jq sind nicht nötig.
 
 set -euo pipefail
 
@@ -11,26 +11,26 @@ SSHD_DIR="/etc/ssh/sshd_config.d"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --login-defs)
-      [[ $# -ge 2 ]] || { echo "Missing path for --login-defs" >&2; exit 2; }
+      [[ $# -ge 2 ]] || { echo "Fehlender Pfad für --login-defs" >&2; exit 2; }
       LOGIN_DEFS="$2"
       shift 2
       ;;
     --sshd-config)
-      [[ $# -ge 2 ]] || { echo "Missing path for --sshd-config" >&2; exit 2; }
+      [[ $# -ge 2 ]] || { echo "Fehlender Pfad für --sshd-config" >&2; exit 2; }
       SSHD_CONFIG="$2"
       shift 2
       ;;
     --sshd-dir)
-      [[ $# -ge 2 ]] || { echo "Missing path for --sshd-dir" >&2; exit 2; }
+      [[ $# -ge 2 ]] || { echo "Fehlender Pfad für --sshd-dir" >&2; exit 2; }
       SSHD_DIR="$2"
       shift 2
       ;;
     -h|--help)
-      echo "Usage: $0 [--login-defs PATH] [--sshd-config PATH] [--sshd-dir PATH]" >&2
+      echo "Aufruf: $0 [--login-defs PFAD] [--sshd-config PFAD] [--sshd-dir PFAD]" >&2
       exit 0
       ;;
     *)
-      echo "Unknown option: $1" >&2
+      echo "Unbekannte Option: $1" >&2
       exit 2
       ;;
   esac
