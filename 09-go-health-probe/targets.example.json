@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Localhost DNS",
+    "type": "dns",
+    "host": "localhost"
+  },
+  {
+    "name": "Local SSH",
+    "type": "tcp",
+    "host": "127.0.0.1",
+    "port": 22
+  },
+  {
+    "name": "Example HTTPS",
+    "type": "http",
+    "url": "https://example.com",
+    "expect_status_min": 200,
+    "expect_status_max": 399
+  }
+]

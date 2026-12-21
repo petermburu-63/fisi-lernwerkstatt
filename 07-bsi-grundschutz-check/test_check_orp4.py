@@ -13,6 +13,7 @@ class CheckOrp4Tests(unittest.TestCase):
     def run_checker(self, policy_path):
         return subprocess.run(
             [sys.executable, str(SCRIPT), str(policy_path)],
+            check=False,
             capture_output=True,
             text=True,
         )
@@ -40,6 +41,7 @@ class CheckOrp4Tests(unittest.TestCase):
         try:
             result = subprocess.run(
                 [sys.executable, str(SCRIPT), str(path), "--json"],
+                check=False,
                 capture_output=True,
                 text=True,
             )
@@ -79,6 +81,7 @@ class CheckOrp4Tests(unittest.TestCase):
                 "--lang",
                 "en",
             ],
+            check=False,
             capture_output=True,
             text=True,
         )
@@ -107,6 +110,7 @@ class CheckOrp4Tests(unittest.TestCase):
         try:
             result = subprocess.run(
                 [sys.executable, str(SCRIPT), str(path), "--json"],
+                check=False,
                 capture_output=True,
                 text=True,
             )

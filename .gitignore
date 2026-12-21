@@ -1,7 +1,16 @@
 audit_report.md
 manifest.json
 draft_policy.json
+windows_baseline.json
 06-toolchain-inventory/export_policy
+08-posix-perm-auditor/perm_audit
+09-go-health-probe/healthprobe
+09-go-health-probe/bin/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
 *.pyc
 *.pyo
 *.zip

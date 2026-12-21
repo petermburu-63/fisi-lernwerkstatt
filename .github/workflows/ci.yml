@@ -32,14 +32,16 @@ jobs:
       - name: Python-Dateien prüfen und kompilieren
         run: |
           python3 -m pip install --disable-pip-version-check ruff
-          ruff check \
+          ruff check --target-version py310 \
             01-linux-hardening-audit \
             02-small-office-vlan-dmz \
             03-ssh-log-analyzer \
             04-backup-integrity-check \
             05-service-health-monitor \
             06-toolchain-inventory \
-            07-bsi-grundschutz-check
+            07-bsi-grundschutz-check \
+            08-posix-perm-auditor \
+            10-audit-history-sqlite
           python3 -m py_compile \
             01-linux-hardening-audit/test_audit.py \
             02-small-office-vlan-dmz/validate_network.py \
@@ -52,7 +54,10 @@ jobs:
             06-toolchain-inventory/check_tools.py \
             06-toolchain-inventory/test_export_policy.py \
             07-bsi-grundschutz-check/check_orp4.py \
-            07-bsi-grundschutz-check/test_check_orp4.py
+            07-bsi-grundschutz-check/test_check_orp4.py \
+            08-posix-perm-auditor/test_perm_audit.py \
+            10-audit-history-sqlite/history_store.py \
+            10-audit-history-sqlite/test_history_store.py
 
       - name: Lab 01 ausführen
         run: bash 01-linux-hardening-audit/audit.sh --out /tmp/audit_report.md
@@ -85,6 +90,13 @@ jobs:
           python3 06-toolchain-inventory/check_tools.py
           python3 -m unittest -v 06-toolchain-inventory/test_export_policy.py
 
+      - name: Lab 08 prüfen (C11 POSIX + Sanitizers)
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -o /tmp/perm_audit 08-posix-perm-auditor/perm_audit.c
+          gcc -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined -o /tmp/perm_audit_asan 08-posix-perm-auditor/perm_audit.c
+          /tmp/perm_audit_asan --path 08-posix-perm-auditor --json > /dev/null
+          python3 -m unittest discover -v -s 08-posix-perm-auditor -p 'test_*.py'
+
       - name: Unit-Tests der Labor-Skripte
         run: |
           python3 -m unittest discover -v -s 01-linux-hardening-audit -p 'test_*.py'
@@ -92,6 +104,10 @@ jobs:
           python3 -m unittest discover -v -s 04-backup-integrity-check -p 'test_*.py'
           python3 -m unittest discover -v -s 05-service-health-monitor -p 'test_*.py'
           python3 -m unittest discover -v -s 07-bsi-grundschutz-check -p 'test_*.py'
+          python3 -m unittest discover -v -s 10-audit-history-sqlite -p 'test_*.py'
+
+      - name: End-to-End-Pipeline prüfen (make demo)
+        run: make demo
 
       - name: Lab 07 prüfen
         run: |
@@ -102,3 +118,56 @@ jobs:
           set -e
           test "$weak_rc" -eq 1
           python3 07-bsi-grundschutz-check/check_orp4.py 07-bsi-grundschutz-check/sample_policy_strong.json --json
+
+  go-probe:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 09-go-health-probe
+    steps:
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
+
+      - name: Go vorbereiten
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Formatierung, Vet, Race-Tests und statischer Build
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race -v ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o /tmp/healthprobe ./cmd/healthprobe
+
+  powershell-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
+
+      - name: PowerShell-AST, PSScriptAnalyzer und Pester prüfen
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $scripts = @(
+            '11-windows-baseline-ps/Get-SecurityBaseline.ps1',
+            '11-windows-baseline-ps/Get-SecurityBaseline.Tests.ps1'
+          )
+          foreach ($s in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $s), [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_.ToString() }
+              exit 1
+            }
+          }
+          Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Force
+          Install-Module -Name Pester -MinimumVersion 5.0 -Scope CurrentUser -Force -SkipPublisherCheck
+          $findings = Invoke-ScriptAnalyzer -Path '11-windows-baseline-ps/Get-SecurityBaseline.ps1' -Severity Error
+          if ($findings) {
+            $findings | Format-Table -AutoSize
+            exit 1
+          }
+          Invoke-Pester -Path '11-windows-baseline-ps/Get-SecurityBaseline.Tests.ps1' -Output Detailed -CI
