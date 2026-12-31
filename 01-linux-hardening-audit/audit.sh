@@ -30,7 +30,7 @@ mkdir -p "$(dirname "$OUTPUT")"
 
   printf '## SSH\n\n'
   if [[ $EUID -ne 0 ]]; then
-    printf '> Hinweis: Ohne Root-/sudo-Rechte können SSH-, Firewall- oder `/etc`-Werte unvollständig sein.\n\n'
+    printf "> Hinweis: Ohne Root-/sudo-Rechte können SSH-, Firewall- oder \`/etc\`-Werte unvollständig sein.\n\n"
   fi
   if command -v sshd >/dev/null 2>&1; then
     printf '```\n'

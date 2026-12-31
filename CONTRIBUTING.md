@@ -9,11 +9,13 @@ make syntax
 make test
 ```
 
-Optional für Go (Lab 09) und PowerShell (Lab 11):
+Optional für Go (Lab 09), Rust (Lab 12) und PowerShell (Lab 11 und 13):
 
 ```bash
 (cd 09-go-health-probe && go vet ./... && go test -race ./...)
+(cd 12-dsgvo-pii-sentinel && cargo test --locked)
 pwsh -NoProfile -Command "Invoke-Pester -Path 11-windows-baseline-ps/Get-SecurityBaseline.Tests.ps1"
+pwsh -NoProfile -File 13-ad-attack-surface-mapper/Run-ADAudit.ps1 -Demo
 ```
 
 Keine echten Zugangsdaten, lokalen SQLite-Datenbanken (`*.db`), privaten Heimnetz-Adressbereiche oder persönlichen Logdateien einchecken.

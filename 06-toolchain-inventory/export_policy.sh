@@ -44,6 +44,8 @@ parse_nonneg_long() {
     value="${value:1}"
   done
   [[ ${#value} -le 19 ]] || return 1
+  # Compare 19-digit values lexicographically to avoid signed 64-bit overflow.
+  # shellcheck disable=SC2071
   if [[ ${#value} -eq 19 && "$value" > "9223372036854775807" ]]; then
     return 1
   fi
