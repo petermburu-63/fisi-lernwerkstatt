@@ -39,7 +39,7 @@ function ConvertFrom-NetAccountsOutput {
         $key = $Matches[1].Trim()
         $val = $Matches[2].Trim()
 
-        if ($key -match '(?i)(?:Minimum password length|Minimale Kennwortl.nge)') {
+        if ($key -match '(?i)(?:Minimum password length|Minimale Kennwortl(?:\u00e4|ae)nge)') {
             if ($val -match '^\d+$') {
                 $result.min_password_length = [int]$val
             }
