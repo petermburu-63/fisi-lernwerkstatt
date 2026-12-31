@@ -153,7 +153,7 @@ jobs:
           $scripts = @(
             '11-windows-baseline-ps/Get-SecurityBaseline.ps1',
             '11-windows-baseline-ps/Get-SecurityBaseline.Tests.ps1'
-          )
+          ) + (Get-ChildItem -Recurse -Path '13-ad-attack-surface-mapper' -Filter *.ps1 | ForEach-Object FullName)
           foreach ($s in $scripts) {
             $tokens = $null
             $errors = $null
@@ -171,3 +171,28 @@ jobs:
             exit 1
           }
           Invoke-Pester -Path '11-windows-baseline-ps/Get-SecurityBaseline.Tests.ps1' -Output Detailed -CI
+
+      - name: Lab 13 im Demo-Modus prüfen
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & './13-ad-attack-surface-mapper/Run-ADAudit.ps1' -Demo
+          $reports = @(Get-ChildItem '13-ad-attack-surface-mapper/output' -Filter 'audit_*.csv')
+          if ($reports.Count -ne 1) { throw 'Es wurde kein Demo-Bericht erzeugt.' }
+          $rows = @(Import-Csv $reports[0].FullName -Delimiter ';')
+          if ($rows.Count -ne 4) { throw "Erwartet: 4 Demo-Befunde, erhalten: $($rows.Count)" }
+          Remove-Item -Recurse -Force '13-ad-attack-surface-mapper/output'
+
+  rust-sentinel:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 12-dsgvo-pii-sentinel
+    steps:
+      - name: Repository herunterladen
+        uses: actions/checkout@v4
+
+      - name: Tests und Release-Build
+        run: |
+          cargo test --locked
+          cargo build --release --locked

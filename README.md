@@ -18,6 +18,8 @@ Praktische Laborprojekte zur IT-Systemadministration, Netzwerktechnik und defens
 | 09 | [`09-go-health-probe`](09-go-health-probe/) | Parallele DNS-/TCP-/HTTP(S)-Prüfung mit Worker-Pool und TLS-Ablaufwarnung | Go 1.22 (stdlib) |
 | 10 | [`10-audit-history-sqlite`](10-audit-history-sqlite/) | Verlaufsspeicher für Labs 03, 04 und 07 mit CTE-Drift- und `LAG()`-Regressionsabfragen | Python 3, SQLite, SQL |
 | 11 | [`11-windows-baseline-ps`](11-windows-baseline-ps/) | Lesende Windows-/Active-Directory-Basisprüfung (kompatibel mit Lab 07) | PowerShell 5.1/7+ |
+| 12 | [`12-dsgvo-pii-sentinel`](12-dsgvo-pii-sentinel/) | Suche nach IBAN, Steuer-ID und E-Mail-Adressen mit Prüfziffernprüfung und Maskierung der Fundwerte | Rust |
+| 13 | [`13-ad-attack-surface-mapper`](13-ad-attack-surface-mapper/) | Lesende AD-Prüfung auf inaktive Konten, neue Domänen-Admins und langfristig gültige Kennwörter (mit Demo-Modus) | PowerShell 5.1/7+ |
 
 Interview- und Fachbegriffe: [`NOTES.md`](NOTES.md)
 
@@ -36,9 +38,10 @@ Interview- und Fachbegriffe: [`NOTES.md`](NOTES.md)
 - Python 3.10+ (CI testet mit Python 3.12) und SQLite >= 3.37 (für `STRICT`-Tabellen in Lab 10)
 - GCC und GNU Make für Labs 06 und 08
 - Go 1.22+ für Lab 09 (statisches Cross-Compile möglich)
-- PowerShell 5.1/7+ für Lab 11 (optional RSAT-ActiveDirectory auf Domänencontrollern/Admin-Clients)
+- Rust-Toolchain (Cargo) für Lab 12
+- PowerShell 5.1/7+ für Lab 11 und 13 (Lab 13 optional RSAT-ActiveDirectory; ohne Domäne mit `-Demo` lauffähig)
 
-Alle Labs kommen **ohne Drittanbieter-Laufzeitpakete** aus. Optional können Shellcheck, Ruff, PSScriptAnalyzer und Pester für lokale Codeprüfungen installiert werden.
+Die Labs 01–11 und 13 kommen **ohne Drittanbieter-Laufzeitpakete** aus; Lab 12 bindet Rust-Crates statisch in das Programm ein. Optional können Shellcheck, Ruff, PSScriptAnalyzer und Pester für lokale Codeprüfungen installiert werden.
 
 ---
 
@@ -46,7 +49,7 @@ Alle Labs kommen **ohne Drittanbieter-Laufzeitpakete** aus. Optional können She
 
 Praktische Laborprojekte aus den Bereichen **Linux- und Windows-Systemadministration, Netzwerksegmentierung, SQL-Verlaufsanalyse und IT-Sicherheit**, erstellt während meiner IT-/Cybersecurity-Ausbildung (Level 5) in Kenia zur Vorbereitung auf eine **Ausbildung als Fachinformatiker für Systemintegration (FiSi) ab 2028** in Deutschland.
 
-Alle Projekte nutzen Bordmittel (Bash, C11, Go-, Python- und SQLite-Standardbibliotheken sowie PowerShell), arbeiten **defensiv und lesend** und sind auf Deutsch dokumentiert.
+Die Projekte setzen auf Bash, C11, Go, Rust, Python, SQLite und PowerShell, arbeiten **defensiv und lesend** und sind auf Deutsch dokumentiert.
 
 ## Lizenz
 
