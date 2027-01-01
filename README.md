@@ -8,18 +8,18 @@ Praktische Laborprojekte zur IT-Systemadministration, Netzwerktechnik und defens
 | # | Ordner | Schwerpunkt | Technologie |
 |---|---|---|---|
 | 01 | [`01-linux-hardening-audit`](01-linux-hardening-audit/) | Schreibgeschützte Linux-Sicherheitsprüfung (SSH, Firewall, `/etc`-Berechtigungen, UID-0-Konten und Ports) | Bash |
-| 02 | [`02-small-office-vlan-dmz`](02-small-office-vlan-dmz/) | Aufbau mit vier VLANs und DMZ sowie Default-Deny-Firewall-Matrix | Netzwerk / Dokumentation |
+| 02 | [`02-small-office-vlan-dmz`](02-small-office-vlan-dmz/) | Aufbau mit vier VLANs und DMZ, Default-Deny-Firewall-Matrix, **nftables/ufw-Regelset**, Validierung + Tests | Netzwerk / Dokumentation / Python 3 |
 | 03 | [`03-ssh-log-analyzer`](03-ssh-log-analyzer/) | Auswertung von `auth.log`, Zählung von Fehlversuchen und Hervorhebung erfolgreicher Anmeldungen | Python 3 |
 | 04 | [`04-backup-integrity-check`](04-backup-integrity-check/) | SHA-256-Ausgangsbestand und Erkennung von Änderungen | Python 3 |
-| 05 | [`05-service-health-monitor`](05-service-health-monitor/) | Verfügbarkeitsprüfung für DNS, TCP und HTTP/HTTPS | Python 3 |
-| 06 | [`06-toolchain-inventory`](06-toolchain-inventory/) | Prüfung verfügbarer Werkzeuge und lesende Erfassung von Passwort-/SSH-Richtlinien | Python 3, C, Bash |
+| 05 | [`05-service-health-monitor`](05-service-health-monitor/) | Verfügbarkeitsprüfung für DNS, TCP und HTTP/HTTPS, **umfassende Unit-Tests (Mocks, Timeouts, Recovery)** | Python 3 |
+| 06 | [`06-policy-exporter`](06-policy-exporter/) | **Policy-Export** aus `/etc/login.defs` & `sshd_config` (C11 + Bash, Paritätstests), Tool-Check als Zusatz | C11, Bash, Python 3 |
 | 07 | [`07-bsi-grundschutz-check`](07-bsi-grundschutz-check/) | Lern-Prüfer mit eigenen Regeln in Anlehnung an den BSI-Grundschutz++ | Python 3, JSON |
 | 08 | [`08-posix-perm-auditor`](08-posix-perm-auditor/) | TOCTOU-fester `openat()`/`fstatat()`-Prüfer für SUID/SGID, `o+w` und verwaiste UID/GID | C11 (POSIX) |
 | 09 | [`09-go-health-probe`](09-go-health-probe/) | Parallele DNS-/TCP-/HTTP(S)-Prüfung mit Worker-Pool und TLS-Ablaufwarnung | Go 1.22 (stdlib) |
 | 10 | [`10-audit-history-sqlite`](10-audit-history-sqlite/) | Verlaufsspeicher für Labs 03, 04 und 07 mit CTE-Drift- und `LAG()`-Regressionsabfragen | Python 3, SQLite, SQL |
 | 11 | [`11-windows-baseline-ps`](11-windows-baseline-ps/) | Lesende Windows-/Active-Directory-Basisprüfung (kompatibel mit Lab 07) | PowerShell 5.1/7+ |
-| 12 | [`12-dsgvo-pii-sentinel`](12-dsgvo-pii-sentinel/) | Suche nach IBAN, Steuer-ID und E-Mail-Adressen mit Prüfziffernprüfung und Maskierung der Fundwerte | Rust |
-| 13 | [`13-ad-attack-surface-mapper`](13-ad-attack-surface-mapper/) | Lesende AD-Prüfung auf inaktive Konten, neue Domänen-Admins und langfristig gültige Kennwörter (mit Demo-Modus) | PowerShell 5.1/7+ |
+| 12 | [`12-dsgvo-pii-sentinel`](12-dsgvo-pii-sentinel/) | Suche nach IBAN, Steuer-ID und E-Mail-Adressen mit **echter Prüfziffernvalidierung** (mod-97, ISO 7064) und Maskierung | Rust |
+| 13 | *nach `wip/ad-baseline-checks` verschoben* | Lesende AD-Basisprüfung (Demo-Modus, Mock-Fixtures) – **WIP, nicht in main** | PowerShell 5.1/7+ |
 
 Interview- und Fachbegriffe: [`NOTES.md`](NOTES.md)
 
@@ -39,9 +39,9 @@ Interview- und Fachbegriffe: [`NOTES.md`](NOTES.md)
 - GCC und GNU Make für Labs 06 und 08
 - Go 1.22+ für Lab 09 (statisches Cross-Compile möglich)
 - Rust-Toolchain (Cargo) für Lab 12
-- PowerShell 5.1/7+ für Lab 11 und 13 (Lab 13 optional RSAT-ActiveDirectory; ohne Domäne mit `-Demo` lauffähig)
+- PowerShell 5.1/7+ für Lab 11 (Lab 13 ist auf `wip/ad-baseline-checks` und optional RSAT-ActiveDirectory)
 
-Die Labs 01–11 und 13 kommen **ohne Drittanbieter-Laufzeitpakete** aus; Lab 12 bindet Rust-Crates statisch in das Programm ein. Optional können Shellcheck, Ruff, PSScriptAnalyzer und Pester für lokale Codeprüfungen installiert werden.
+Die Labs 01–11 kommen **ohne Drittanbieter-Laufzeitpakete** aus; Lab 12 bindet Rust-Crates statisch in das Programm ein. Optional können Shellcheck, Ruff, PSScriptAnalyzer und Pester für lokale Codeprüfungen installiert werden.
 
 ---
 
