@@ -10,6 +10,8 @@ test:
 	python3 -m unittest discover -v -s 07-bsi-grundschutz-check -p 'test_*.py'
 	python3 -m unittest discover -v -s 08-posix-perm-auditor -p 'test_*.py'
 	python3 -m unittest discover -v -s 10-audit-history-sqlite -p 'test_*.py'
+	cd 14-logwache && python3 -m unittest discover -s tests -t . -v
+	cd 15-leitstand && python3 -m unittest discover -s tests -t . -v
 
 syntax:
 	bash -n 01-linux-hardening-audit/audit.sh

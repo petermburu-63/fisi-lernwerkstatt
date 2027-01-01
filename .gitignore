@@ -23,3 +23,4 @@ policy_export.json
 !03-ssh-log-analyzer/sample_auth.log
 __pycache__/
 .DS_Store
+/leitstand.html

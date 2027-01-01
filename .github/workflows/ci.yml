@@ -41,7 +41,9 @@ jobs:
             06-toolchain-inventory \
             07-bsi-grundschutz-check \
             08-posix-perm-auditor \
-            10-audit-history-sqlite
+            10-audit-history-sqlite \
+            14-logwache \
+            15-leitstand
           python3 -m py_compile \
             01-linux-hardening-audit/test_audit.py \
             02-small-office-vlan-dmz/validate_network.py \
@@ -105,6 +107,8 @@ jobs:
           python3 -m unittest discover -v -s 05-service-health-monitor -p 'test_*.py'
           python3 -m unittest discover -v -s 07-bsi-grundschutz-check -p 'test_*.py'
           python3 -m unittest discover -v -s 10-audit-history-sqlite -p 'test_*.py'
+          (cd 14-logwache && python3 -m unittest discover -s tests -t . -v)
+          (cd 15-leitstand && python3 -m unittest discover -s tests -t . -v)
 
       - name: End-to-End-Pipeline prüfen (make demo)
         run: make demo
@@ -196,3 +200,13 @@ jobs:
         run: |
           cargo test --locked
           cargo build --release --locked
+
+      - name: Leitstand End-to-End-Demo (Labs 12–14)
+        run: |
+          set +e
+          python3 15-leitstand/leitstand.py --out /tmp/leitstand.html
+          rc=$?
+          set -e
+          test "$rc" -eq 1
+          ! grep -q 'NICHT GEPRÜFT' /tmp/leitstand.html
+          grep -q '9 Befunde' /tmp/leitstand.html

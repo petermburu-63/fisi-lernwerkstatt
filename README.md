@@ -20,6 +20,8 @@ Praktische Laborprojekte zur IT-Systemadministration, Netzwerktechnik und defens
 | 11 | [`11-windows-baseline-ps`](11-windows-baseline-ps/) | Lesende Windows-/Active-Directory-Basisprüfung (kompatibel mit Lab 07) | PowerShell 5.1/7+ |
 | 12 | [`12-dsgvo-pii-sentinel`](12-dsgvo-pii-sentinel/) | Suche nach IBAN, Steuer-ID und E-Mail-Adressen mit Prüfziffernprüfung und Maskierung der Fundwerte | Rust |
 | 13 | [`13-ad-attack-surface-mapper`](13-ad-attack-surface-mapper/) | Lesende AD-Prüfung auf inaktive Konten, neue Domänen-Admins und langfristig gültige Kennwörter (mit Demo-Modus) | PowerShell 5.1/7+ |
+| 14 | [`14-logwache`](14-logwache/) | SSH-Angriffserkennung (Brute Force, Password Spraying, Login nach Fehlversuchen) mit MITRE-Zuordnung | Python 3 |
+| 15 | [`15-leitstand`](15-leitstand/) | Zentrales HTML-Dashboard über die Labs 12, 13 und 14 mit strenger Trennung von „sauber“ und „nicht geprüft“ | Python 3 |
 
 Interview- und Fachbegriffe: [`NOTES.md`](NOTES.md)
 
@@ -30,6 +32,7 @@ Interview- und Fachbegriffe: [`NOTES.md`](NOTES.md)
 - **Linux-Richtlinien-Pipeline:** `Lab 06` (`export_policy`) → `Lab 07` (`check_orp4.py --json`) → `Lab 10` (`history_store.py`)
 - **Windows-/AD-Pipeline:** `Lab 11` (`Get-SecurityBaseline.ps1`) → `Lab 07` (`check_orp4.py --json`) → `Lab 10`
 - **Betriebs- und Drift-Monitoring:** `Lab 03` / `Lab 04` → `Lab 10` (`drift`, `top-ssh`)
+- **Zentrales Sicherheits-Dashboard:** `Lab 12` (DSGVO) + `Lab 13` (AD) + `Lab 14` (SSH) → `Lab 15` (`leitstand.py`, Demo per `python 15-leitstand/leitstand.py`)
 - Direkt lokal ausprobieren: `make syntax && make test && make demo`
 
 ## Voraussetzungen

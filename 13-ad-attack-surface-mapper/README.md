@@ -13,6 +13,7 @@ Windows mit PowerShell 5.1 oder neuer, RSAT (ActiveDirectory-Modul) und Domänen
 ## Nutzung
 ```powershell
 .\Run-ADAudit.ps1 -Demo   # Erfundene Beispieldaten, ohne Domäne
+.\Run-ADAudit.ps1 -Demo -OutputDir C:\Temp\ad-bericht   # Eigenes Ausgabeverzeichnis
 .\Run-ADAudit.ps1         # Live-Prüfung gegen die Domäne
 ```
 
