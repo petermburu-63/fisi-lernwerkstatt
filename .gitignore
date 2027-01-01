@@ -23,3 +23,10 @@ policy_export.json
 !03-ssh-log-analyzer/sample_auth.log
 __pycache__/
 .DS_Store
+
+# Rust
+12-dsgvo-pii-sentinel/target/
+12-dsgvo-pii-sentinel/Cargo.lock
+
+# PowerShell
+13-ad-attack-surface-mapper/output/
