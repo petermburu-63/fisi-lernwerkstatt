@@ -1,0 +1,12 @@
+[Unit]
+Description=FiSi Health Probe – alle 5 Minuten ausführen
+Requires=fisi-healthprobe.service
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=yes
+RandomizedDelaySec=30s
+
+[Install]
+WantedBy=timers.target

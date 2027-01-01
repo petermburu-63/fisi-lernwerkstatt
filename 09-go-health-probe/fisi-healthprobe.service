@@ -1,0 +1,28 @@
+[Unit]
+Description=FiSi Health Probe – periodische Dienstprüfung
+Documentation=https://github.com/petermburu-63/fisi-lernwerkstatt/tree/main/09-go-health-probe
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/fisi-healthprobe \
+    -targets /etc/fisi/healthprobe/targets.json \
+    -json \
+    -timeout 10s \
+    -concurrency 4
+User=fisi-probe
+Group=fisi-probe
+# Sicherheit: keine neuen Privilegien, read-only fs
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/fisi/history.db
+
+# Logging nach journald
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

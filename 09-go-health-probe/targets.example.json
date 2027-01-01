@@ -1,17 +1,18 @@
 [
   {
-    "name": "Localhost DNS",
-    "type": "dns",
-    "host": "localhost"
-  },
-  {
-    "name": "Local SSH",
+    "name": "localhost-ssh",
     "type": "tcp",
     "host": "127.0.0.1",
     "port": 22
   },
   {
-    "name": "Example HTTPS",
+    "name": "cloudflare-dns",
+    "type": "tcp",
+    "host": "1.1.1.1",
+    "port": 53
+  },
+  {
+    "name": "example-https",
     "type": "http",
     "url": "https://example.com",
     "expect_status_min": 200,
