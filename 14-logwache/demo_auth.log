@@ -1,0 +1,12 @@
+Dec 30 02:14:01 demo sshd[100]: Failed password for root from 203.0.113.7 port 40001 ssh2
+Dec 30 02:14:02 demo sshd[100]: Failed password for root from 203.0.113.7 port 40002 ssh2
+Dec 30 02:14:03 demo sshd[100]: Failed password for root from 203.0.113.7 port 40003 ssh2
+Dec 30 02:14:04 demo sshd[100]: Failed password for root from 203.0.113.7 port 40004 ssh2
+Dec 30 02:14:05 demo sshd[100]: Failed password for root from 203.0.113.7 port 40005 ssh2
+Dec 30 02:14:06 demo sshd[100]: Failed password for root from 203.0.113.7 port 40006 ssh2
+Dec 30 02:15:00 demo sshd[100]: Accepted password for root from 203.0.113.7 port 40100 ssh2
+Dec 30 03:00:01 demo sshd[101]: Failed password for invalid user anna from 198.51.100.9 port 50001 ssh2
+Dec 30 03:00:02 demo sshd[101]: Failed password for invalid user ben from 198.51.100.9 port 50002 ssh2
+Dec 30 03:00:03 demo sshd[101]: Failed password for invalid user carla from 198.51.100.9 port 50003 ssh2
+Dec 30 03:00:04 demo sshd[101]: Failed password for invalid user dirk from 198.51.100.9 port 50004 ssh2
+Dec 30 08:00:00 demo sshd[102]: Accepted publickey for admin from 192.0.2.10 port 51000 ssh2: ED25519 SHA256:demo
