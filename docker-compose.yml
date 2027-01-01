@@ -24,6 +24,9 @@ services:
       - HISTORY_HOST=docker-lab
     volumes:
       - history-data:/data
+      - ./09-go-health-probe/ingest-healthprobe.py:/app/ingest-healthprobe.py:ro
+      - ./10-audit-history-sqlite/history_store.py:/app/history_store.py:ro
+      - ./10-audit-history-sqlite:/app/10-audit-history-sqlite:ro
     depends_on:
       - history-db
     restart: unless-stopped
@@ -34,6 +37,14 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+    # Wrapper: healthprobe läuft periodisch, piped JSON in ingest script
+    command: >
+      sh -c "
+      while true; do
+        /healthprobe -targets /app/targets.example.json -json \
+          | python3 /app/ingest-healthprobe.py --db /data/history.db --host $$HISTORY_HOST
+        sleep $${INTERVAL:-30};
+      done"
 
   history-db:
     image: alpine:3.20
