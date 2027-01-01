@@ -10,7 +10,7 @@ Exportiert relevante Sicherheitsparameter aus `/etc/login.defs` und `/etc/ssh/ss
 | `export_policy.c` | C11 | Schnelle, dependency-freie Referenzimplementierung |
 | `export_policy.sh` | Bash | Portabler Fallback ohne Compiler |
 | `check_tools.py` | Python 3 | **Zusatztool**: prüft verfügbare Systemwerkzeuge (gcc, sshd, ufw, …) |
-| `test_export_policy.py` | Python 3 | Unit-Tests für C- und Bash-Exporter |
+| `test_export_policy.py` | Python 3 | Unit-Tests für C- und Bash-Exporter (Parität) |
 | `fixtures/` | – | Test-Fixtures für `login.defs` und `sshd_config` |
 
 > **Hinweis**: Der Ordner hieß früher `06-toolchain-inventory`. Da 98 % der Logik der Policy-Export ist, wurde er in `06-policy-exporter` umbenannt. `check_tools.py` bleibt als diagnostisches Zusatztool erhalten.
