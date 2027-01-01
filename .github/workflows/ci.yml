@@ -204,7 +204,7 @@ jobs:
       - name: Leitstand End-to-End-Demo (Labs 12–14)
         run: |
           set +e
-          python3 15-leitstand/leitstand.py --out /tmp/leitstand.html
+          python3 ../15-leitstand/leitstand.py --out /tmp/leitstand.html
           rc=$?
           set -e
           test "$rc" -eq 1
