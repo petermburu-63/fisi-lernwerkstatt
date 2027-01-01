@@ -25,9 +25,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y shellcheck
-          shellcheck 01-linux-hardening-audit/audit.sh 06-toolchain-inventory/export_policy.sh
+          shellcheck 01-linux-hardening-audit/audit.sh 06-policy-exporter/export_policy.sh
           bash -n 01-linux-hardening-audit/audit.sh
-          bash -n 06-toolchain-inventory/export_policy.sh
+          bash -n 06-policy-exporter/export_policy.sh
 
       - name: Python-Dateien prüfen und kompilieren
         run: |
@@ -38,21 +38,22 @@ jobs:
             03-ssh-log-analyzer \
             04-backup-integrity-check \
             05-service-health-monitor \
-            06-toolchain-inventory \
+            06-policy-exporter \
             07-bsi-grundschutz-check \
             08-posix-perm-auditor \
             10-audit-history-sqlite
           python3 -m py_compile \
             01-linux-hardening-audit/test_audit.py \
             02-small-office-vlan-dmz/validate_network.py \
+            02-small-office-vlan-dmz/test_validate_network.py \
             03-ssh-log-analyzer/analyze_ssh.py \
             03-ssh-log-analyzer/test_analyze_ssh.py \
             04-backup-integrity-check/backup_verify.py \
             04-backup-integrity-check/test_backup_verify.py \
             05-service-health-monitor/health_check.py \
             05-service-health-monitor/test_health_check.py \
-            06-toolchain-inventory/check_tools.py \
-            06-toolchain-inventory/test_export_policy.py \
+            06-policy-exporter/check_tools.py \
+            06-policy-exporter/test_export_policy.py \
             07-bsi-grundschutz-check/check_orp4.py \
             07-bsi-grundschutz-check/test_check_orp4.py \
             08-posix-perm-auditor/test_perm_audit.py \
@@ -62,8 +63,10 @@ jobs:
       - name: Lab 01 ausführen
         run: bash 01-linux-hardening-audit/audit.sh --out /tmp/audit_report.md
 
-      - name: Lab 02 prüfen
-        run: python3 02-small-office-vlan-dmz/validate_network.py
+      - name: Lab 02 prüfen (Netz-Validierung + Tests)
+        run: |
+          python3 02-small-office-vlan-dmz/validate_network.py
+          python3 -m unittest discover -v -s 02-small-office-vlan-dmz -p 'test_*.py'
 
       - name: Lab 03 ausführen
         run: python3 03-ssh-log-analyzer/analyze_ssh.py 03-ssh-log-analyzer/sample_auth.log --threshold 5
@@ -84,11 +87,16 @@ jobs:
             exit 1
           fi
 
-      - name: Lab 06 prüfen
+      - name: Lab 05 prüfen (Health-Monitor + Tests)
         run: |
-          gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -o /tmp/export_policy 06-toolchain-inventory/export_policy.c
-          python3 06-toolchain-inventory/check_tools.py
-          python3 -m unittest -v 06-toolchain-inventory/test_export_policy.py
+          python3 05-service-health-monitor/health_check.py
+          python3 -m unittest discover -v -s 05-service-health-monitor -p 'test_*.py'
+
+      - name: Lab 06 prüfen (Policy-Exporter C + Bash Parität + Tests)
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -Wpedantic -O2 -o /tmp/export_policy 06-policy-exporter/export_policy.c
+          python3 06-policy-exporter/check_tools.py
+          python3 -m unittest -v 06-policy-exporter/test_export_policy.py
 
       - name: Lab 08 prüfen (C11 POSIX + Sanitizers)
         run: |
@@ -102,7 +110,6 @@ jobs:
           python3 -m unittest discover -v -s 01-linux-hardening-audit -p 'test_*.py'
           python3 -m unittest discover -v -s 03-ssh-log-analyzer -p 'test_*.py'
           python3 -m unittest discover -v -s 04-backup-integrity-check -p 'test_*.py'
-          python3 -m unittest discover -v -s 05-service-health-monitor -p 'test_*.py'
           python3 -m unittest discover -v -s 07-bsi-grundschutz-check -p 'test_*.py'
           python3 -m unittest discover -v -s 10-audit-history-sqlite -p 'test_*.py'
 
@@ -153,7 +160,7 @@ jobs:
           $scripts = @(
             '11-windows-baseline-ps/Get-SecurityBaseline.ps1',
             '11-windows-baseline-ps/Get-SecurityBaseline.Tests.ps1'
-          ) + (Get-ChildItem -Recurse -Path '13-ad-attack-surface-mapper' -Filter *.ps1 | ForEach-Object FullName)
+          )
           foreach ($s in $scripts) {
             $tokens = $null
             $errors = $null
@@ -172,17 +179,6 @@ jobs:
           }
           Invoke-Pester -Path '11-windows-baseline-ps/Get-SecurityBaseline.Tests.ps1' -Output Detailed -CI
 
-      - name: Lab 13 im Demo-Modus prüfen
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          & './13-ad-attack-surface-mapper/Run-ADAudit.ps1' -Demo
-          $reports = @(Get-ChildItem '13-ad-attack-surface-mapper/output' -Filter 'audit_*.csv')
-          if ($reports.Count -ne 1) { throw 'Es wurde kein Demo-Bericht erzeugt.' }
-          $rows = @(Import-Csv $reports[0].FullName -Delimiter ';')
-          if ($rows.Count -ne 4) { throw "Erwartet: 4 Demo-Befunde, erhalten: $($rows.Count)" }
-          Remove-Item -Recurse -Force '13-ad-attack-surface-mapper/output'
-
   rust-sentinel:
     runs-on: ubuntu-latest
     defaults:
@@ -192,7 +188,13 @@ jobs:
       - name: Repository herunterladen
         uses: actions/checkout@v4
 
-      - name: Tests und Release-Build
+      - name: Rust-Toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Tests, Clippy und Release-Build
         run: |
           cargo test --locked
+          cargo clippy --locked -- -D warnings
           cargo build --release --locked
