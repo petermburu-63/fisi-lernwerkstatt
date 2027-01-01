@@ -1,0 +1,59 @@
+# FiSi-Lernwerkstatt: Observability Stack
+# Wired: 09-go-health-probe (periodic checks) -> 10-audit-history-sqlite (persistence + drift/regression)
+#
+# Usage:
+#   docker compose up -d --build
+#   docker compose logs -f healthprobe
+#   docker compose exec history sqlite3 /data/history.db ".schema"
+#   docker compose down -v  # clean slate
+
+version: "3.9"
+
+services:
+  healthprobe:
+    build:
+      context: ./09-go-health-probe
+      dockerfile: Dockerfile
+    container_name: fisi-healthprobe
+    environment:
+      - TARGETS=tcp://localhost:22,tcp://1.1.1.1:53,https://example.com
+      - INTERVAL=30s
+      - TIMEOUT=5s
+      - WORKERS=4
+      - HISTORY_DB=/data/history.db
+      - HISTORY_HOST=docker-lab
+    volumes:
+      - history-data:/data
+      - ./09-go-health-probe/ingest-healthprobe.py:/app/ingest-healthprobe.py:ro
+      - ./10-audit-history-sqlite/history_store.py:/app/history_store.py:ro
+      - ./10-audit-history-sqlite:/app/10-audit-history-sqlite:ro
+    depends_on:
+      - history-db
+    restart: unless-stopped
+    # Healthcheck für Orchestrierung
+    healthcheck:
+      test: ["CMD", "/healthprobe", "-check", "tcp://127.0.0.1:22"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    # Wrapper: healthprobe läuft periodisch, piped JSON in ingest script
+    command: >
+      sh -c "
+      while true; do
+        /healthprobe -targets /app/targets.example.json -json \
+          | python3 /app/ingest-healthprobe.py --db /data/history.db --host $$HISTORY_HOST
+        sleep $${INTERVAL:-30};
+      done"
+
+  history-db:
+    image: alpine:3.20
+    container_name: fisi-history-db
+    command: ["sh", "-c", "apk add --no-cache sqlite && tail -f /dev/null"]
+    volumes:
+      - history-data:/data
+    restart: unless-stopped
+
+volumes:
+  history-data:
+    driver: local

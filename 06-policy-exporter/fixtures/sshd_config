@@ -1,0 +1,7 @@
+Include /etc/ssh/sshd_config.d/*.conf
+PermitRootLogin prohibit-password
+PasswordAuthentication no
+MaxAuthTries 2
+AuthenticationMethods publickey,keyboard-interactive
+Match User git
+PermitRootLogin yes
