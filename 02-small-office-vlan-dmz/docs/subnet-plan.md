@@ -8,3 +8,12 @@
 | 50 | DMZ | `10.10.50.0/24` | `10.10.50.1` | Nur statisch | Reverse Proxy und öffentlich erreichbare Dienste |
 
 VLAN 1 wird nicht für Benutzerverkehr verwendet. Verwaltungs- und DMZ-Adressen werden außerhalb der DHCP-Bereiche reserviert.
+
+## IPv6 (ULA) – Optional für Dual-Stack-Labs
+
+| VLAN | Name | ULA-Prefix |
+|---|---|---|
+| 10 | Verwaltung | `fd00:10:10::/64` |
+| 20 | Mitarbeiter | `fd00:10:20::/64` |
+| 30 | Gäste | `fd00:10:30::/64` |
+| 50 | DMZ | `fd00:10:50::/64` |
