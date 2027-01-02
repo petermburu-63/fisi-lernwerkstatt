@@ -21,5 +21,7 @@ windows_baseline.json
 policy_export.json
 *.log
 !03-ssh-log-analyzer/sample_auth.log
+!14-logwache/demo_auth.log
 __pycache__/
 .DS_Store
+/leitstand.html

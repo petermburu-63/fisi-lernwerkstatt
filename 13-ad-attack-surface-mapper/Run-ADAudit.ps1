@@ -3,9 +3,11 @@
 Nur lesende Sicherheitsprüfung für Active Directory.
 .PARAMETER Demo
 Läuft mit erfundenen Beispieldaten, ohne Domäne.
+.PARAMETER OutputDir
+Zielordner für den CSV-Bericht (Standard: output/ neben dem Skript).
 #>
 [CmdletBinding()]
-param([switch]$Demo)
+param([switch]$Demo, [string]$OutputDir)
 $ErrorActionPreference = 'Stop'
 
 foreach ($m in Get-ChildItem (Join-Path $PSScriptRoot 'modules') -Filter *.ps1) { . $m.FullName }
@@ -38,4 +40,5 @@ $findings = @(
     Get-PrivilegeEscalation -MemberChanges $changes -PrimaryGroupAdmins $hidden -Days $cfg.privilegeChangeDays
     Get-WeakPasswordPolicies -Users $users -Days $cfg.passwordAgeDays
 )
-Export-Report -Findings $findings -OutputDir (Join-Path $PSScriptRoot 'output')
+if (-not $OutputDir) { $OutputDir = Join-Path $PSScriptRoot 'output' }
+Export-Report -Findings $findings -OutputDir $OutputDir

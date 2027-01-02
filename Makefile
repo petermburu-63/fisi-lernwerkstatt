@@ -1,4 +1,4 @@
-.PHONY: test syntax demo clean
+.PHONY: test test-all syntax demo clean
 
 test:
 	python3 02-small-office-vlan-dmz/validate_network.py
@@ -10,6 +10,14 @@ test:
 	python3 -m unittest discover -v -s 07-bsi-grundschutz-check -p 'test_*.py'
 	python3 -m unittest discover -v -s 08-posix-perm-auditor -p 'test_*.py'
 	python3 -m unittest discover -v -s 10-audit-history-sqlite -p 'test_*.py'
+	cd 14-logwache && python3 -m unittest discover -s tests -t . -v
+	cd 15-leitstand && python3 -m unittest discover -s tests -t . -v
+
+test-all: test
+	cd 09-go-health-probe && go test ./...
+	cd 12-dsgvo-pii-sentinel && cargo test --locked
+	pwsh -NoProfile -Command "Invoke-Pester -Path 11-windows-baseline-ps/Get-SecurityBaseline.Tests.ps1 -CI"
+	pwsh -NoProfile -File 13-ad-attack-surface-mapper/Run-ADAudit.ps1 -Demo
 
 syntax:
 	bash -n 01-linux-hardening-audit/audit.sh

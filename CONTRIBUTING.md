@@ -9,7 +9,7 @@ make syntax
 make test
 ```
 
-Optional für Go (Lab 09), Rust (Lab 12) und PowerShell (Lab 11 und 13):
+Optional für Go (Lab 09), Rust (Lab 12) und PowerShell (Lab 11 und 13) — alternativ als Sammelziel `make test-all` (benötigt Pester 5):
 
 ```bash
 (cd 09-go-health-probe && go vet ./... && go test -race ./...)
