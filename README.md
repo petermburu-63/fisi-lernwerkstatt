@@ -45,24 +45,13 @@ Praktische Lern- und Laborprojekte zu IT-Systemadministration, Netzwerktechnik u
 
 > Alle Skripte sind **defensiv und lesend** oder werden ausschließlich mit lokalen Labor- oder Testdaten geprüft.
 
-## Zusammenspiel der Labs
+## Überblick und Zusammenspiel der Labs
 
-```mermaid
-flowchart LR
-    L06["06 Linux-Richtlinien"] --> L07["07 Grundschutz-Lerncheck"]
-    L11["11 Windows-Baseline"] --> L07
-    L07 --> L10[("10 SQLite-Verlauf")]
-    L03["03 SSH-Basisauswertung"] --> L10
-    L04["04 Datei-Hashes"] --> L10
+![Übersichtsdiagramm aller 15 Labs und ihrer Datenflüsse](docs/labs-uebersicht.png)
 
-    L12["12 DSGVO-Musterprüfung"] --> L15["15 Leitstand (HTML)"]
-    L13["13 AD-Demo-Audit"] --> L15
-    L14["14 SSH-Zeitfenster-Regeln"] --> L15
-```
+[Diagramm in voller Größe öffnen](docs/labs-uebersicht.png)
 
 **Warum gibt es zwei SSH-Auswertungen?** Lab 03 ist bewusst einfach gehalten und liefert Zählwerte für den Datenbank-Verlauf in Lab 10. Lab 14 ergänzt gleitende Zeitfenster und Regeln (Password Spraying) für die Übersicht in Lab 15.
-
-Interview- und Fachbegriffe sowie ehrliche Kurzantworten zu jedem Lab: [`NOTES.md`](NOTES.md)
 
 ## Schnellstart
 ```bash
